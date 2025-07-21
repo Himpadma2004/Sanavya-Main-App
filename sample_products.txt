@@ -1,0 +1,80 @@
+Amul Butter (Barcode: 8901262010085)
+(a.) 3/5
+•	Moderate
+•	Processed but natural
+•	Made from milk fat, high in saturated fat.
+(b.) Health Warnings
+•	High in saturated fat
+•	May contribute to cholesterol increase if consumed excessively
+(c.) Nutritional Information
+•	Calories: 720 kcal per 100g
+•	Total Fat: 80g
+•	Saturated Fat: 50g
+•	Cholesterol: 210mg
+(d.) Overall Nutrition Score
+•	Average
+•	60%
+•	Natural but calorie-dense; moderation is key.
+(e.) Healthier Alternatives
+•	Nut-based spreads (Almond butter)
+•	Olive oil-based spreads
+(f.) Health Recommendations
+•	Nutrition Advice: Small quantities are fine.
+•	Consumption Frequency: Use sparingly, especially if you have heart health concerns.
+•	Tips for Healthier Choices: Look for lower-fat or clarified options like ghee.
+
+Maggi Noodles (Barcode: 8901262010086)
+(a.) 2/5
+•	Poor
+•	Ultra-processed
+•	High in sodium and preservatives.
+(b.) Health Warnings
+•	High sodium content
+•	Contains MSG and preservatives
+•	Low nutritional value
+(c.) Nutritional Information
+•	Calories: 380 kcal per 100g
+•	Total Fat: 12g
+•	Saturated Fat: 6g
+•	Sodium: 1200mg
+•	Total Carbohydrates: 65g
+(d.) Overall Nutrition Score
+•	Poor
+•	25%
+•	Ultra-processed food with low nutritional value.
+(e.) Healthier Alternatives
+•	Whole grain pasta
+•	Brown rice noodles
+•	Zucchini noodles
+(f.) Health Recommendations
+•	Nutrition Advice: Avoid regular consumption.
+•	Consumption Frequency: Very occasional use only.
+•	Tips for Healthier Choices: Choose whole grain alternatives and add vegetables.
+
+Britannia Oreo Cookies (Barcode: 8901262010087)
+(a.) 2/5
+•	Poor
+•	Ultra-processed
+•	High in sugar and refined flour.
+(b.) Health Warnings
+•	High sugar content
+•	Refined flour
+•	Artificial flavors and colors
+(c.) Nutritional Information
+•	Calories: 480 kcal per 100g
+•	Total Fat: 20g
+•	Saturated Fat: 8g
+•	Total Carbohydrates: 70g
+•	Total Sugars: 35g
+(d.) Overall Nutrition Score
+•	Poor
+•	30%
+•	High in empty calories and sugar.
+(e.) Healthier Alternatives
+•	Homemade cookies with whole wheat flour
+•	Dark chocolate covered nuts
+•	Fruit-based desserts
+(f.) Health Recommendations
+•	Nutrition Advice: Limit consumption as occasional treat.
+•	Consumption Frequency: Very occasional treat only.
+•	Tips for Healthier Choices: Make homemade cookies with natural ingredients. 

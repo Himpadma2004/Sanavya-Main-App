@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ingredient Analysis - AaharYog{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analysis-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .analysis-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .analysis-header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+    
+    .analysis-header p {
+        margin: 10px 0 0 0;
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    .ingredients-section {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .ingredients-section h3 {
+        color: #333;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .ingredients-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .ingredient-tag {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 25px;
+        text-align: center;
+        font-weight: 500;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .alerts-section {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .alert-item {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+    
+    .warning-item {
+        background: linear-gradient(45deg, #feca57, #ff9ff3);
+        color: #333;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(254, 202, 87, 0.3);
+    }
+    
+    .recommendation-item {
+        background: linear-gradient(45deg, #48dbfb, #0abde3);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(72, 219, 251, 0.3);
+    }
+    
+    .success-item {
+        background: linear-gradient(45deg, #1dd1a1, #10ac84);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(29, 209, 161, 0.3);
+    }
+    
+    .alert-icon {
+        font-size: 1.5rem;
+        min-width: 30px;
+    }
+    
+    .health-summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .health-summary h3 {
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+    }
+    
+    .health-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .health-stat {
+        background: rgba(255,255,255,0.1);
+        padding: 15px;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .health-stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        display: block;
+    }
+    
+    .health-stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .action-btn {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .action-btn.secondary {
+        background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+    }
+    
+    .action-btn.secondary:hover {
+        box-shadow: 0 8px 25px rgba(149, 165, 166, 0.4);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analysis-container">
+    <div class="analysis-header">
+        <h1><i class="fas fa-microscope"></i> Ingredient Analysis</h1>
+        <p>Health insights based on your profile and the ingredients you provided</p>
+    </div>
+
+    <!-- Ingredients List -->
+    <div class="ingredients-section">
+        <h3><i class="fas fa-list"></i> Analyzed Ingredients</h3>
+        <div class="ingredients-grid">
+            {% for ingredient in ingredients %}
+            <div class="ingredient-tag">{{ ingredient|title }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Health Summary -->
+    <div class="health-summary">
+        <h3><i class="fas fa-heartbeat"></i> Health Summary</h3>
+        <div class="health-stats">
+            <div class="health-stat">
+                <span class="health-stat-number">{{ ingredients|length }}</span>
+                <span class="health-stat-label">Ingredients</span>
+            </div>
+            <div class="health-stat">
+                <span class="health-stat-number">{{ alerts|length }}</span>
+                <span class="health-stat-label">Alerts</span>
+            </div>
+            <div class="health-stat">
+                <span class="health-stat-number">{{ warnings|length }}</span>
+                <span class="health-stat-label">Warnings</span>
+            </div>
+            <div class="health-stat">
+                <span class="health-stat-number">{{ recommendations|length }}</span>
+                <span class="health-stat-label">Recommendations</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Alerts -->
+    {% if alerts %}
+    <div class="alerts-section">
+        <h3><i class="fas fa-exclamation-triangle"></i> Health Alerts</h3>
+        {% for alert in alerts %}
+        <div class="alert-item">
+            <i class="fas fa-exclamation-circle alert-icon"></i>
+            <div>{{ alert }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Warnings -->
+    {% if warnings %}
+    <div class="alerts-section">
+        <h3><i class="fas fa-exclamation"></i> Warnings</h3>
+        {% for warning in warnings %}
+        <div class="warning-item">
+            <i class="fas fa-exclamation-triangle alert-icon"></i>
+            <div>{{ warning }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Recommendations -->
+    {% if recommendations %}
+    <div class="alerts-section">
+        <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+        {% for recommendation in recommendations %}
+        <div class="recommendation-item">
+            <i class="fas fa-check-circle alert-icon"></i>
+            <div>{{ recommendation }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Empty State -->
+    {% if not alerts and not warnings and not recommendations %}
+    <div class="alerts-section">
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>No Health Concerns Found</h3>
+            <p>The ingredients you provided appear to be safe for your health profile.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'dashboard' %}" class="action-btn">
+            <i class="fas fa-home"></i> Back to Dashboard
+        </a>
+        <a href="#" class="action-btn secondary" onclick="history.back(); return false;">
+            <i class="fas fa-arrow-left"></i> Scan More Ingredients
+        </a>
+        <a href="{% url 'scan_barcode' %}" class="action-btn">
+            <i class="fas fa-barcode"></i> Scan Barcode
+        </a>
+    </div>
+</div>
+{% endblock %} 

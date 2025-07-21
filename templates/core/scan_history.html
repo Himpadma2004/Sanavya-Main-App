@@ -1,0 +1,403 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scan History - AaharYog{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .history-container {
+        padding: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .history-header {
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        text-align: center;
+    }
+
+    .history-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #343a40;
+        margin-bottom: 1rem;
+    }
+
+    .history-stats {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        margin-top: 1.5rem;
+    }
+
+    .stat-card {
+        text-align: center;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        min-width: 120px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #007bff;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+
+    .history-content {
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        overflow: hidden;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        background: #f8f9fa;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #495057;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .history-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #f1f3f5;
+        vertical-align: middle;
+    }
+
+    .history-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .product-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .product-image {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+
+    .product-details h6 {
+        margin: 0;
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    .product-details small {
+        color: #6c757d;
+    }
+
+    .verdict-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .verdict-excellent { background: #d4edda; color: #155724; }
+    .verdict-good { background: #d1ecf1; color: #0c5460; }
+    .verdict-average { background: #fff3cd; color: #856404; }
+    .verdict-poor { background: #f8d7da; color: #721c24; }
+    .verdict-bad { background: #f5c6cb; color: #721c24; }
+
+    .rating-stars {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .star {
+        color: #ffc107;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+
+    .star:hover {
+        color: #ff8c00;
+    }
+
+    .star.filled {
+        color: #ffc107;
+    }
+
+    .star.empty {
+        color: #e9ecef;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .pagination-container {
+        padding: 1.5rem;
+        text-align: center;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        margin-bottom: 1rem;
+        color: #495057;
+    }
+
+    .back-btn {
+        position: fixed;
+        top: 2rem;
+        left: 2rem;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #495057;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .back-btn:hover {
+        background: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        color: #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'dashboard' %}" class="back-btn" title="Back to Dashboard">
+    <i class="fas fa-arrow-left"></i>
+</a>
+
+<div class="history-container">
+    <div class="history-header">
+        <h1><i class="fas fa-history"></i> Your Scan History</h1>
+        <p>Track all the products you've scanned and their health insights</p>
+        
+        <div class="history-stats">
+            <div class="stat-card">
+                <span class="stat-number">{{ total_scans }}</span>
+                <div class="stat-label">Total Scans</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ unique_products }}</span>
+                <div class="stat-label">Unique Products</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-content">
+        {% if page_obj %}
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Health Verdict</th>
+                        <th>Your Rating</th>
+                        <th>Scanned</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="product-info">
+                                {% if scan.product.product_image %}
+                                    <img src="{{ scan.product.product_image.url }}" alt="{{ scan.product.name }}" class="product-image">
+                                {% else %}
+                                    <div class="product-image d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-box text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="product-details">
+                                    <h6>{{ scan.product.name }}</h6>
+                                    <small>{{ scan.product.barcode }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="verdict-badge verdict-{{ scan.product.verdict }}">
+                                {{ scan.product.get_verdict_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="rating-stars" data-history-id="{{ scan.id }}">
+                                {% for i in "12345" %}
+                                    <i class="fas fa-star star {% if scan.rating and forloop.counter <= scan.rating %}filled{% else %}empty{% endif %}" 
+                                       data-rating="{{ forloop.counter }}"></i>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>
+                            <small>{{ scan.scanned_at|date:"M d, Y" }}<br>{{ scan.scanned_at|time:"g:i A" }}</small>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'product_result' scan.product.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if page_obj.has_other_pages %}
+            <div class="pagination-container">
+                <nav aria-label="Scan history pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">&laquo; First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-barcode"></i>
+                <h3>No scans yet!</h3>
+                <p>Start scanning products to build your health history.</p>
+                <a href="{% url 'scan_barcode' %}" class="btn btn-primary">
+                    <i class="fas fa-camera"></i> Start Scanning
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle star rating clicks
+    const ratingStars = document.querySelectorAll('.rating-stars');
+    
+    ratingStars.forEach(starContainer => {
+        const stars = starContainer.querySelectorAll('.star');
+        const historyId = starContainer.dataset.historyId;
+        
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = this.dataset.rating;
+                
+                // Update visual state
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.remove('empty');
+                        s.classList.add('filled');
+                    } else {
+                        s.classList.remove('filled');
+                        s.classList.add('empty');
+                    }
+                });
+                
+                // Send rating to server
+                fetch(`/rate-product/${historyId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `rating=${rating}`
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Show success message
+                        const toast = document.createElement('div');
+                        toast.className = 'alert alert-success position-fixed';
+                        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+                        toast.textContent = 'Rating saved successfully!';
+                        document.body.appendChild(toast);
+                        
+                        setTimeout(() => {
+                            toast.remove();
+                        }, 3000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving rating:', error);
+                });
+            });
+        });
+    });
+});
+</script>
+
+<!-- CSRF Token for AJAX requests -->
+{% csrf_token %}
+{% endblock %} 

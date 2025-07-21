@@ -1,0 +1,122 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(to right, #e6f9f0, #c1f0d8);
+  overflow: hidden;
+  animation: backgroundMove 20s infinite alternate;
+}
+
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 20px;
+}
+
+.illustration {
+  flex: 1;
+  text-align: center;
+}
+
+.illustration img {
+  max-width: 80%;
+  animation: float 3s ease-in-out infinite;
+}
+
+.illustration video {
+  width: 70%;
+  max-width: 350px;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+  margin: 0 auto;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+
+.login-form {
+  flex: 1;
+  background-color: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+  max-width: 400px;
+  animation: slideUp 1s ease-out;
+  margin-right: 100px;
+}
+
+.login-form h2 {
+  margin-bottom: 20px;
+  color: #2b7a4b;
+}
+
+.login-form label {
+  display: block;
+  margin-bottom: 5px;
+  color: #555;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border: 2px solid #cce5d6;
+  border-radius: 10px;
+  outline: none;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field .eye {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  cursor: pointer;
+}
+
+.login-form button {
+  background-color: #2b7a4b;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 16px;
+  width: 100%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.login-form button:hover {
+  background-color: #1e5e38;
+}
+
+.login-form p {
+  text-align: center;
+  margin-top: 15px;
+  color: #444;
+}
+
+.login-form a {
+  color: #2b7a4b;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  0% { opacity: 0; transform: translateY(30px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes backgroundMove {
+  0% { background-position: left top; }
+  100% { background-position: right bottom; }
+}

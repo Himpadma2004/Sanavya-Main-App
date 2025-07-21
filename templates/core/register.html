@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - AaharYog{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-radius: 28px;
+    box-shadow: 0 25px 60px 0 rgba(16,185,129,0.10), 0 2px 8px 0 rgba(0,0,0,0.04);
+    padding: 32px 24px 24px 24px;
+    border: 1.5px solid rgba(16,185,129,0.18);
+    transition: all 0.3s cubic-bezier(.4,2,.6,1);
+    animation: fadeInUp 0.7s cubic-bezier(.4,2,.6,1);
+    margin-bottom: 2rem;
+}
+.profile-card:hover {
+    box-shadow: 0 35px 80px 0 rgba(16,185,129,0.18), 0 4px 16px 0 rgba(0,0,0,0.06);
+    transform: translateY(-2px) scale(1.015);
+}
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="profile-card">
+            <div class="card-header">
+                <h3 class="text-center mb-0">Create an Account</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

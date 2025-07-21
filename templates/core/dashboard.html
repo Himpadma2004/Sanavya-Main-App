@@ -1,0 +1,526 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load dashboard_extras %}
+
+{% block title %}Dashboard - AaharYog{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .dashboard-container {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .welcome-section {
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px); /* For Safari */
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        text-align: center;
+    }
+
+    .welcome-section h2 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: #343a40;
+    }
+
+    .welcome-section p {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+    }
+
+    .dashboard-card {
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px); /* For Safari */
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: #f8f9fa;
+    }
+
+    .card-header i {
+        font-size: 1.5rem;
+        color: #007bff;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .card-content {
+        padding: 1.5rem;
+    }
+
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f1f3f5;
+    }
+
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+
+    .stat-item span {
+        font-size: 1rem;
+        color: #495057;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .stat-value {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #343a40;
+    }
+
+    .scan-card {
+        background: linear-gradient(135deg, rgba(0, 123, 255, 0.5), rgba(0, 86, 179, 0.5));
+        color: white;
+        text-align: center;
+    }
+    .scan-card .card-header {
+        background: transparent;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .scan-card .card-header i, .scan-card .card-header h3 {
+        color: white;
+    }
+    .scan-card .card-content p {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    .scan-btn {
+        background: white;
+        color: #007bff;
+        font-weight: 700;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-block;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .scan-btn:hover {
+        background: #f0f0f0;
+        color: #0056b3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Recent Scans Styles */
+    .recent-scans-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .scan-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #f1f3f5;
+        transition: background-color 0.2s ease;
+    }
+
+    .scan-item:last-child {
+        border-bottom: none;
+    }
+
+    .scan-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .scan-info {
+        flex: 1;
+    }
+
+    .product-name {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #343a40;
+        line-height: 1.3;
+    }
+
+    .scan-date {
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+
+    .scan-actions {
+        margin-left: 1rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .category-card-fixed {
+        min-height: 320px;
+        max-width: 350px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1.5px solid #e0e7ef;
+    }
+    .category-card-fixed:hover {
+        transform: translateY(-6px) scale(1.03);
+        box-shadow: 0 12px 32px rgba(0,123,255,0.13);
+        border-color: #b6e0fe;
+    }
+    .category-card-fixed img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 18px 18px 0 0;
+        background: #f8f9fa;
+    }
+    .category-card-fixed .card-body {
+        flex: 1 1 auto;
+        padding: 1.5rem 1rem 1rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        background: none;
+    }
+    .category-card-fixed h4 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #007bff;
+        margin-bottom: 0.5rem;
+    }
+    .category-card-fixed .badge {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        background: #059669;
+        color: #fff;
+        border-radius: 8px;
+        padding: 0.4em 1em;
+    }
+    .category-card-fixed .btn {
+        margin-top: auto;
+        border-radius: 50px;
+        font-weight: 600;
+        padding: 0.5em 1.2em;
+    }
+    .row.g-4.justify-content-center {
+        row-gap: 2.5rem;
+        column-gap: 0.5rem;
+    }
+
+    /* --- Modern Product Store Section --- */
+    .product-store-section {
+        background: rgba(255,255,255,0.85);
+        border-radius: 22px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+        padding: 2.5rem 1.5rem 3rem 1.5rem;
+        margin-top: 2.5rem;
+        margin-bottom: 2.5rem;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 2.2rem;
+        justify-items: center;
+    }
+    .category-card-fixed {
+        width: 100%;
+        max-width: 240px;
+        min-height: 260px;
+        aspect-ratio: 4/5;
+        border-radius: 18px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.13);
+        border: 1.5px solid rgba(255,255,255,0.18);
+        background: none;
+        transition: transform 0.18s, box-shadow 0.18s;
+        margin: 0 auto;
+        display: flex;
+        align-items: stretch;
+        justify-content: stretch;
+        cursor: pointer;
+    }
+    .category-card-fixed:hover {
+        transform: translateY(-8px) scale(1.04);
+        box-shadow: 0 16px 48px rgba(0,123,255,0.18);
+        border-color: #b6e0fe;
+    }
+    .category-card-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+    .category-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: brightness(0.82) saturate(1.1);
+        transition: filter 0.2s;
+    }
+    .category-card-fixed:hover .category-card-image img {
+        filter: brightness(0.95) saturate(1.2);
+    }
+    .category-card-image .fallback-icon {
+        font-size: 3.5rem;
+        color: #b0b8c9;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .category-glass-overlay {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        width: 88%;
+        min-height: 60px;
+        background: rgba(255,255,255,0.22);
+        backdrop-filter: blur(18px) saturate(180%);
+        -webkit-backdrop-filter: blur(18px) saturate(180%);
+        border-radius: 12px;
+        border: 1.5px solid rgba(255,255,255,0.32);
+        box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+        z-index: 2;
+    }
+    .category-glass-overlay h4 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.25rem;
+        margin-top: 0.1rem;
+        text-align: center;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        letter-spacing: 0.2px;
+        line-height: 1.1;
+    }
+    .category-glass-overlay .badge {
+        font-size: 0.85rem;
+        margin-bottom: 0.15rem;
+        background: rgba(16,185,129,0.22);
+        color: #fff;
+        border-radius: 7px;
+        padding: 0.25em 0.7em;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(16,185,129,0.10);
+        backdrop-filter: blur(8px) saturate(180%);
+        -webkit-backdrop-filter: blur(8px) saturate(180%);
+        border: 1.5px solid rgba(16,185,129,0.18);
+        text-shadow: 0 1px 4px rgba(0,0,0,0.13);
+    }
+    .category-glass-overlay .btn {
+        margin-top: 0.4rem;
+        border-radius: 50px;
+        font-weight: 700;
+        padding: 0.35em 0.9em;
+        font-size: 0.95rem;
+        background: rgba(255,255,255,0.18);
+        color: #fff;
+        border: 1.5px solid #fff;
+        transition: background 0.18s, color 0.18s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        text-shadow: 0 1px 4px rgba(0,0,0,0.13);
+    }
+    .category-glass-overlay .btn:hover {
+        background: #fff;
+        color: #059669;
+        border-color: #059669;
+    }
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        justify-items: center;
+    }
+    @media (max-width: 1200px) {
+        .category-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+        .category-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+        .category-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-section">
+        <h2>Welcome back, {{ user.first_name|default:user.username }}! 👋</h2>
+        <p>Ready to continue your healthy journey? Let's make today a great one.</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Health Stats Card -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <i class="fas fa-heartbeat"></i>
+                <h3>Your Health Stats</h3>
+            </div>
+            <div class="card-content">
+                <div class="stat-item">
+                    <span><i class="fas fa-calculator"></i> BMI</span>
+                    <span class="stat-value">{{ bmi|default:"N/A" }}</span>
+                </div>
+                <div class="stat-item">
+                    <span><i class="fas fa-bullseye"></i> Calories Goal</span>
+                    <span class="stat-value">{{ calories_goal|default:"N/A" }} kcal</span>
+                </div>
+                <div class="stat-item">
+                    <span><i class="fas fa-utensils"></i> Diet</span>
+                    <span class="stat-value">{{ profile.diet_type|title|default:"Not set" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Scanning Card -->
+        <div class="dashboard-card scan-card">
+            <div class="card-header">
+                <i class="fas fa-barcode"></i>
+                <h3>Start Scanning</h3>
+            </div>
+            <div class="card-content">
+                <p>Ready to check a product? Click the button below to start scanning barcodes.</p>
+                <a href="{% url 'scan_barcode' %}" class="scan-btn">
+                    <i class="fas fa-camera"></i> Go to Scanner
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Scans Card -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <i class="fas fa-history"></i>
+                <h3>Recent Scans</h3>
+                <span class="badge bg-primary ms-auto">{{ total_scans }} total</span>
+            </div>
+            <div class="card-content">
+                {% if recent_scans %}
+                    <div class="recent-scans-list">
+                        {% for scan in recent_scans %}
+                        <div class="scan-item">
+                            <div class="scan-info">
+                                <h6 class="product-name">{{ scan.product.name }}</h6>
+                                <small class="scan-date">{{ scan.scanned_at|date:"M d, Y" }}</small>
+                            </div>
+                            <div class="scan-actions">
+                                <a href="{% url 'product_result' scan.product.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'scan_history' %}" class="btn btn-primary">
+                            <i class="fas fa-list"></i> View All History
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center">
+                        <i class="fas fa-barcode fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No scans yet. Start by scanning your first product!</p>
+                        <a href="{% url 'scan_barcode' %}" class="btn btn-primary">
+                            <i class="fas fa-camera"></i> Start Scanning
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Store Section -->
+    <div class="product-store-section mb-5">
+        <h2 class="mb-4" style="font-weight:700; color:#059669; text-align:center;">Store Products</h2>
+        <div class="category-grid">
+            {% for cat in category_products %}
+                <div class="category-card-fixed">
+                    <a href="{% url 'category_products' cat.category.slug %}" class="text-decoration-none" style="display:block; height:100%;">
+                        <div class="category-card-image">
+                            {% if cat.category.image %}
+                                <img src="{{ cat.category.image.url }}" alt="{{ cat.category.name }}">
+                            {% else %}
+                                <span class="fallback-icon"><i class="fas fa-box"></i></span>
+                            {% endif %}
+                        </div>
+                        <div class="category-glass-overlay">
+                            <h4 class="mb-2">{{ cat.category.name }}</h4>
+                            <span class="badge mb-2">{{ cat.products|length }} Products</span>
+                            <span class="btn btn-outline-primary mt-auto">View Products <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

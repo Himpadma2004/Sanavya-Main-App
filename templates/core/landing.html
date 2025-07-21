@@ -1,0 +1,502 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AaharYog - Your Health Scanner Companion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #f0fdfa 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #1f2937;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: multiply;
+            filter: blur(40px);
+            opacity: 0.7;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .bg-circle-1 {
+            top: -16px;
+            right: -16px;
+            width: 288px;
+            height: 288px;
+            background: linear-gradient(135deg, #bbf7d0, #6ee7b7);
+        }
+
+        .bg-circle-2 {
+            bottom: -32px;
+            left: -16px;
+            width: 288px;
+            height: 288px;
+            background: linear-gradient(135deg, #fed7aa, #fde047);
+            animation-delay: 2s;
+        }
+
+        .bg-circle-3 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 384px;
+            height: 384px;
+            background: linear-gradient(135deg, #dcfce7, #a7f3d0);
+            filter: blur(80px);
+            opacity: 0.5;
+            animation-delay: 4s;
+        }
+
+        .floating-icons {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            animation: bounce 3s ease-in-out infinite;
+            font-size: 2rem;
+            opacity: 0.8;
+        }
+
+        .floating-icon:nth-child(1) { top: 80px; left: 80px; color: #86efac; animation-delay: 1s; }
+        .floating-icon:nth-child(2) { top: 128px; right: 128px; color: #fdba74; animation-delay: 2s; }
+        .floating-icon:nth-child(3) { bottom: 128px; left: 128px; color: #6ee7b7; animation-delay: 3s; }
+        .floating-icon:nth-child(4) { bottom: 80px; right: 80px; color: #4ade80; animation-delay: 4s; }
+
+        .landing-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-section {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(24px) saturate(180%);
+            border-radius: 28px;
+            border: 1.5px solid rgba(16,185,129,0.18);
+            box-shadow: 0 25px 60px 0 rgba(16,185,129,0.10), 0 2px 8px 0 rgba(0,0,0,0.04);
+            margin: 2rem;
+            padding: 4rem 2rem;
+            text-align: center;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-section:hover {
+            box-shadow: 0 35px 80px 0 rgba(16,185,129,0.18), 0 4px 16px 0 rgba(0,0,0,0.06);
+            transform: translateY(-2px) scale(1.015);
+        }
+
+        .hero-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .logo-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(16, 185, 129, 0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-image:hover {
+            transform: scale(1.1);
+        }
+
+        .logo-text {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: #4b5563;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.7;
+        }
+
+        .get-started-btn {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .get-started-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem;
+            margin-top: 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.2s; }
+        .feature-card:nth-child(2) { animation-delay: 0.4s; }
+        .feature-card:nth-child(3) { animation-delay: 0.6s; }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: #10b981;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .stats-section {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin: 2rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 0.8s both;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #10b981;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .footer-section {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin: 2rem;
+            padding: 2rem;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 1s both;
+        }
+
+        .footer-text {
+            color: #6b7280;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #059669;
+            text-decoration: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                margin: 1rem;
+                padding: 2rem 1rem;
+            }
+
+            .hero-logo {
+                gap: 0.5rem;
+            }
+
+            .logo-image {
+                width: 60px;
+                height: 60px;
+            }
+
+            .logo-text {
+                font-size: 3rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .features-section {
+                margin: 1rem;
+                grid-template-columns: 1fr;
+            }
+
+            .stats-section {
+                margin: 1rem;
+                padding: 2rem 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .footer-section {
+                margin: 1rem;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+    <div class="floating-icons">
+        <span class="floating-icon">🥗</span>
+        <span class="floating-icon">🍎</span>
+        <span class="floating-icon">🥕</span>
+        <span class="floating-icon">🥑</span>
+    </div>
+
+    <div class="landing-container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="hero-logo">
+                <img src="{% static 'images/logo.png' %}" alt="AaharYog Logo" class="logo-image">
+                <span class="logo-text">AaharYog</span>
+            </div>
+            <div class="hero-subtitle">Your Health Scanner Companion</div>
+            <div class="hero-description">
+                Discover what's really in your food with our advanced barcode scanning technology. 
+                Get instant nutritional insights, health warnings, and personalized recommendations 
+                to make informed dietary choices for a healthier lifestyle.
+            </div>
+            <a href="{% url 'login' %}" class="get-started-btn">
+                <i class="fas fa-rocket"></i> Get Started
+            </a>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-barcode"></i>
+                </div>
+                <div class="feature-title">Smart Scanning</div>
+                <div class="feature-description">
+                    Simply scan any product barcode to instantly access detailed nutritional information, 
+                    ingredient analysis, and health insights.
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="feature-title">Health Insights</div>
+                <div class="feature-description">
+                    Get personalized health warnings, allergy alerts, and recommendations based on 
+                    your unique health profile and dietary preferences.
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="feature-title">Track Progress</div>
+                <div class="feature-description">
+                    Monitor your nutritional intake, track your health goals, and maintain a 
+                    comprehensive history of your food choices for better health outcomes.
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <h2 style="color: #1f2937; margin-bottom: 1rem;">Why Choose AaharYog?</h2>
+            <p style="color: #6b7280; margin-bottom: 2rem;">
+                Join thousands of users who are making healthier food choices every day
+            </p>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Products Scanned</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5K+</div>
+                    <div class="stat-label">Happy Users</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-label">Accuracy Rate</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="footer-section">
+            <div class="footer-text">
+                Ready to start your journey towards better health?
+            </div>
+            <div class="footer-links">
+                <a href="{% url 'login' %}" class="footer-link">Login</a>
+                <a href="{% url 'register' %}" class="footer-link">Sign Up</a>
+                <a href="#" class="footer-link">About Us</a>
+                <a href="#" class="footer-link">Contact</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

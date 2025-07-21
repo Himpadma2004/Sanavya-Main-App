@@ -1,0 +1,691 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - AaharYog{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #f0fdfa 100%);
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        color: #1f2937;
+    }
+
+    .result-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .result-header {
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(24px) saturate(180%);
+        border-radius: 28px;
+        border: 1.5px solid rgba(16,185,129,0.18);
+        box-shadow: 0 25px 60px 0 rgba(16,185,129,0.10), 0 2px 8px 0 rgba(0,0,0,0.04);
+        padding: 3rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        animation: slideInDown 0.8s ease-out;
+        transition: all 0.3s ease;
+    }
+
+    .result-header:hover {
+        box-shadow: 0 35px 80px 0 rgba(16,185,129,0.18), 0 4px 16px 0 rgba(0,0,0,0.06);
+        transform: translateY(-2px) scale(1.015);
+    }
+
+    .product-image {
+        width: 150px;
+        height: 150px;
+        border-radius: 15px;
+        object-fit: cover;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #6c757d;
+    }
+
+    .product-info h1 {
+        color: #2c3e50;
+        margin: 0 0 0.5rem 0;
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+
+    .barcode-info {
+        color: #6c757d;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .rating-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .stars {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .star {
+        font-size: 1.5rem;
+        color: #ffc107;
+    }
+
+    .star.empty {
+        color: #e9ecef;
+    }
+
+    .rating-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .verdict-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .verdict-excellent { background: #d4edda; color: #155724; }
+    .verdict-good { background: #d1ecf1; color: #0c5460; }
+    .verdict-average { background: #fff3cd; color: #856404; }
+    .verdict-poor { background: #f8d7da; color: #721c24; }
+    .verdict-bad { background: #f5c6cb; color: #721c24; }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .result-card {
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(16px) saturate(180%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 2rem;
+        box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        animation: slideInUp 0.8s ease-out;
+        animation-fill-mode: both;
+        transition: all 0.3s ease;
+    }
+
+    .result-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+    }
+
+    .result-card:nth-child(1) { animation-delay: 0.1s; }
+    .result-card:nth-child(2) { animation-delay: 0.2s; }
+    .result-card:nth-child(3) { animation-delay: 0.3s; }
+    .result-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .icon-health { background: linear-gradient(45deg, rgba(255, 107, 107, 0.8), rgba(238, 90, 36, 0.8)); }
+    .icon-nutrition { background: linear-gradient(45deg, rgba(78, 205, 196, 0.8), rgba(68, 160, 141, 0.8)); }
+    .icon-alternatives { background: linear-gradient(45deg, rgba(69, 183, 209, 0.8), rgba(150, 201, 61, 0.8)); }
+    .icon-recommendations { background: linear-gradient(45deg, rgba(240, 147, 251, 0.8), rgba(245, 87, 108, 0.8)); }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0;
+    }
+
+    .health-warnings {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .health-warnings li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #dc3545;
+        font-weight: 500;
+    }
+
+    .health-warnings li:last-child {
+        border-bottom: none;
+    }
+
+    .warning-icon {
+        color: #dc3545;
+        font-size: 1.2rem;
+    }
+
+    .nutrition-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .nutrition-table th,
+    .nutrition-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .nutrition-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .nutrition-score {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 15px;
+        margin: 1rem 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .score-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .score-label {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .score-description {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    .alternatives-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .alternatives-list li {
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid #28a745;
+        color: #155724;
+        font-weight: 500;
+    }
+
+    .recommendations-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .recommendations-list li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        color: #495057;
+    }
+
+    .recommendations-list li:last-child {
+        border-bottom: none;
+    }
+
+    .tip-icon {
+        color: #007bff;
+        font-size: 1.1rem;
+        margin-top: 0.1rem;
+    }
+
+    .ingredient-analysis {
+        grid-column: 1 / -1;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(16px) saturate(180%);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 2rem;
+        box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        animation: slideInUp 0.8s ease-out 0.6s both;
+        transition: all 0.3s ease;
+    }
+
+    .ingredient-analysis:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+    }
+
+    .ingredient-bars {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .ingredient-category {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 1.5rem;
+    }
+
+    .category-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .category-beneficial { color: #28a745; }
+    .category-harmful { color: #dc3545; }
+    .category-neutral { color: #6c757d; }
+
+    .ingredient-bar {
+        margin-bottom: 1rem;
+    }
+
+    .ingredient-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .ingredient-name { color: #495057; }
+    .ingredient-percentage { color: #6c757d; }
+
+    .progress-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #e9ecef;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 1s ease-out;
+    }
+
+    .fill-beneficial { background: linear-gradient(90deg, #28a745, #20c997); }
+    .fill-harmful { background: linear-gradient(90deg, #dc3545, #fd7e14); }
+    .fill-neutral { background: linear-gradient(90deg, #6c757d, #adb5bd); }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #10b981, #06b6d4);
+        color: white;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.8);
+        color: #2c3e50;
+        border: 2px solid rgba(255, 107, 107, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .result-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <!-- Product Header -->
+    <div class="result-header">
+        <div class="product-image">
+            {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 15px;">
+            {% else %}
+                <i class="fas fa-box"></i>
+            {% endif %}
+        </div>
+        <div class="product-info">
+            <h1>{{ product.name }}</h1>
+            <div class="barcode-info">
+                <i class="fas fa-barcode"></i> Barcode: {{ product.barcode }}
+            </div>
+            <div class="rating-section">
+                <div class="stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= product.rating %}
+                            <span class="star">⭐</span>
+                        {% else %}
+                            <span class="star empty">☆</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="rating-text">{{ product.get_rating_display_text }}</span>
+            </div>
+            <div class="verdict-badge verdict-{{ product.verdict }}">
+                {{ product.verdict|title }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+        <!-- Health Warnings -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon icon-health">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 class="card-title">Health Warnings</h3>
+            </div>
+            <ul class="health-warnings">
+                {% for warning in product.get_health_warnings_display %}
+                    <li>
+                        <i class="fas fa-times-circle warning-icon"></i>
+                        {{ warning }}
+                    </li>
+                {% empty %}
+                    <li style="color: #28a745;">
+                        <i class="fas fa-check-circle warning-icon" style="color: #28a745;"></i>
+                        No major health warnings detected
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Nutritional Information -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon icon-nutrition">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h3 class="card-title">Nutritional Information</h3>
+            </div>
+            <table class="nutrition-table">
+                <thead>
+                    <tr>
+                        <th>Nutrient</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Calories</td><td>{{ product.calories }} kcal</td></tr>
+                    <tr><td>Total Fat</td><td>{{ product.total_fat }}g</td></tr>
+                    <tr><td>Saturated Fat</td><td>{{ product.saturated_fat }}g</td></tr>
+                    <tr><td>Total Sugar</td><td>{{ product.total_sugars }}g</td></tr>
+                    <tr><td>Protein</td><td>{{ product.protein }}g</td></tr>
+                    <tr><td>Sodium</td><td>{{ product.sodium }}mg</td></tr>
+                    <tr><td>Fiber</td><td>{{ product.dietary_fiber }}g</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Overall Nutrition Score -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon icon-nutrition">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <h3 class="card-title">Overall Nutrition Score</h3>
+            </div>
+            <div class="nutrition-score" style="background: linear-gradient(135deg, {{ product.get_nutrition_score_color }}, {{ product.get_verdict_color }});">
+                <div class="score-circle">
+                    {{ product.nutrition_score }}%
+                </div>
+                <div class="score-label">{{ product.verdict|title }}</div>
+                <div class="score-description">{{ product.short_summary }}</div>
+            </div>
+        </div>
+
+        <!-- Healthier Alternatives -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon icon-alternatives">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <h3 class="card-title">Healthier Alternatives</h3>
+            </div>
+            <ul class="alternatives-list">
+                {% for alternative in product.get_healthier_alternatives_display %}
+                    <li>{{ alternative }}</li>
+                {% empty %}
+                    <li>No specific alternatives available</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Health Recommendations -->
+        <div class="result-card" style="grid-column: 1 / -1; animation-delay: 0.5s;">
+            <div class="card-header">
+                <div class="card-icon icon-recommendations">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3 class="card-title">Health Recommendations</h3>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h4 style="color: #495057; margin-bottom: 1rem;">
+                        <i class="fas fa-utensils"></i> Nutrition Advice
+                    </h4>
+                    <p style="color: #6c757d; line-height: 1.6;">{{ product.nutrition_advice|default:"Consider this product as part of a balanced diet." }}</p>
+                </div>
+                <div>
+                    <h4 style="color: #495057; margin-bottom: 1rem;">
+                        <i class="fas fa-calendar-alt"></i> Consumption Frequency
+                    </h4>
+                    <p style="color: #6c757d; line-height: 1.6;">{{ product.consumption_frequency }}</p>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #495057; margin-bottom: 1rem;">
+                    <i class="fas fa-tips"></i> Tips for Healthier Choices
+                </h4>
+                <ul class="recommendations-list">
+                    {% for tip in product.get_health_tips_display %}
+                        <li>
+                            <i class="fas fa-check tip-icon"></i>
+                            {{ tip }}
+                        </li>
+                    {% empty %}
+                        <li>
+                            <i class="fas fa-check tip-icon"></i>
+                            Read labels carefully and look for products with fewer ingredients
+                        </li>
+                        <li>
+                            <i class="fas fa-check tip-icon"></i>
+                            Choose products with lower sodium, sugar, and saturated fat
+                        </li>
+                        <li>
+                            <i class="fas fa-check tip-icon"></i>
+                            Select minimally processed foods over ultra-processed ones
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Ingredient Analysis -->
+        {% if product.get_ingredients_display %}
+        <div class="ingredient-analysis">
+            <div class="card-header">
+                <div class="card-icon icon-nutrition">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <h3 class="card-title">Ingredient Analysis</h3>
+            </div>
+            <div class="ingredient-bars">
+                {% if product.get_beneficial_ingredients_display %}
+                <div class="ingredient-category">
+                    <h4 class="category-title category-beneficial">
+                        <i class="fas fa-plus-circle"></i> Beneficial Ingredients
+                    </h4>
+                    {% for ingredient in product.get_beneficial_ingredients_display %}
+                    <div class="ingredient-bar">
+                        <div class="ingredient-label">
+                            <span class="ingredient-name">{{ ingredient }}</span>
+                            <span class="ingredient-percentage">Good</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill fill-beneficial" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if product.get_harmful_ingredients_display %}
+                <div class="ingredient-category">
+                    <h4 class="category-title category-harmful">
+                        <i class="fas fa-minus-circle"></i> Harmful Ingredients
+                    </h4>
+                    {% for ingredient in product.get_harmful_ingredients_display %}
+                    <div class="ingredient-bar">
+                        <div class="ingredient-label">
+                            <span class="ingredient-name">{{ ingredient }}</span>
+                            <span class="ingredient-percentage">Avoid</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill fill-harmful" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'scan_barcode' %}" class="btn btn-primary">
+            <i class="fas fa-barcode"></i> Scan Another Product
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-fill');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 1000);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,333 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AaharYog - Health Scanner{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #f0fdfa 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: multiply;
+            filter: blur(40px);
+            opacity: 0.7;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        .bg-circle-1 {
+            top: -16px;
+            right: -16px;
+            width: 288px;
+            height: 288px;
+            background: linear-gradient(135deg, #bbf7d0, #6ee7b7);
+        }
+        .bg-circle-2 {
+            bottom: -32px;
+            left: -16px;
+            width: 288px;
+            height: 288px;
+            background: linear-gradient(135deg, #fed7aa, #fde047);
+            animation-delay: 2s;
+        }
+        .bg-circle-3 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 384px;
+            height: 384px;
+            background: linear-gradient(135deg, #dcfce7, #a7f3d0);
+            filter: blur(80px);
+            opacity: 0.5;
+            animation-delay: 4s;
+        }
+        .floating-icons {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .floating-icon {
+            position: absolute;
+            animation: bounce 3s ease-in-out infinite;
+            font-size: 2rem;
+            opacity: 0.8;
+        }
+        .floating-icon:nth-child(1) { top: 80px; left: 80px; color: #86efac; animation-delay: 1s; }
+        .floating-icon:nth-child(2) { top: 128px; right: 128px; color: #fdba74; animation-delay: 2s; }
+        .floating-icon:nth-child(3) { bottom: 128px; left: 128px; color: #6ee7b7; animation-delay: 3s; }
+        .floating-icon:nth-child(4) { bottom: 80px; right: 80px; color: #4ade80; animation-delay: 4s; }
+        .main-content {
+            min-height: calc(100vh - 160px);
+            padding: 2rem 0;
+            position: relative;
+            z-index: 2;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 1rem 0;
+            margin-top: 2rem;
+            z-index: 2;
+            position: relative;
+        }
+        .alert {
+            margin-top: 1rem;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        /* Glassmorphism Navbar */
+        .navbar-glass {
+            background: rgba(255,255,255,0.35) !important;
+            backdrop-filter: blur(18px) saturate(180%);
+            border-bottom: 1.5px solid rgba(16,185,129,0.18);
+            box-shadow: 0 4px 24px rgba(16,185,129,0.10);
+            border-radius: 0 0 22px 22px;
+            position: relative;
+        }
+        .navbar-glass .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: bold;
+            color: #059669 !important;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-logo:hover {
+            transform: scale(1.1);
+        }
+
+        .navbar-brand-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .navbar-glass .nav-link {
+            color: #222 !important;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar-glass .nav-link i {
+            font-size: 0.9rem;
+        }
+        .navbar-glass .nav-link:hover, .navbar-glass .nav-link.active {
+            background: linear-gradient(135deg, #bbf7d0 0%, #6ee7b7 100%);
+            color: #059669 !important;
+        }
+        .navbar-glass-gradient {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%);
+            border-radius: 0 0 18px 18px;
+            z-index: 2;
+        }
+        /* Glassy Search Bar Styles */
+        .navbar-glass .glassy-search-form {
+            background: rgba(255,255,255,0.35);
+            backdrop-filter: blur(12px) saturate(180%);
+            border-radius: 18px;
+            box-shadow: 0 2px 12px rgba(16,185,129,0.10);
+            border: 1.5px solid rgba(16,185,129,0.18);
+            display: flex;
+            align-items: center;
+            padding: 2px 8px 2px 12px;
+            margin-right: 1.5rem;
+            min-width: 220px;
+            max-width: 350px;
+            transition: box-shadow 0.2s;
+        }
+        .navbar-glass .glassy-search-form:focus-within {
+            box-shadow: 0 4px 24px rgba(16,185,129,0.18);
+        }
+        .navbar-glass .glassy-search-form .form-control {
+            background: transparent;
+            border: none;
+            color: #059669;
+            font-weight: 500;
+            box-shadow: none;
+            outline: none;
+            border-radius: 12px;
+        }
+        .navbar-glass .glassy-search-form .form-control::placeholder {
+            color: #6ee7b7;
+            opacity: 1;
+        }
+        .navbar-glass .glassy-search-form .btn {
+            background: linear-gradient(135deg, #bbf7d0 0%, #6ee7b7 100%);
+            color: #059669;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(16,185,129,0.08);
+            margin-left: 8px;
+            padding: 6px 16px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .navbar-glass .glassy-search-form .btn:hover {
+            background: linear-gradient(135deg, #6ee7b7 0%, #bbf7d0 100%);
+            color: #047857;
+        }
+        @media (max-width: 768px) {
+            .navbar-glass { border-radius: 0 0 12px 12px; }
+            .navbar-glass-gradient { border-radius: 0 0 10px 10px; }
+            
+            .navbar-logo {
+                width: 28px;
+                height: 28px;
+            }
+            
+            .navbar-brand-text {
+                font-size: 1.3rem;
+            }
+        }
+        .navbar-profile-img-wrapper {
+            display: inline-block;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(16,185,129,0.10);
+            border: 2px solid #bbf7d0;
+            background: #fff;
+            margin-left: 8px;
+        }
+        .navbar-profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+    <div class="floating-icons">
+        <span class="floating-icon">🥗</span>
+        <span class="floating-icon">🍎</span>
+        <span class="floating-icon">🥕</span>
+        <span class="floating-icon">🥑</span>
+    </div>
+    {% if request.resolver_match.url_name != 'landing' %}
+    <nav class="navbar navbar-expand-lg navbar-light navbar-glass" style="z-index: 10; position: relative;">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <img src="{% static 'images/logo.png' %}" alt="AaharYog Logo" class="navbar-logo">
+                <span class="navbar-brand-text">AaharYog</span>
+            </a>
+            {% if user.is_authenticated %}
+            <form class="glassy-search-form ms-3 me-auto" method="get" action="{% url 'dashboard' %}">
+                <input class="form-control" type="search" name="q" placeholder="Search products..." aria-label="Search" value="{{ search_query|default:'' }}">
+                <button class="btn" type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            {% endif %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'admin_dashboard' %}">Admin Panel</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home"></i> Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'scan_barcode' %}"><i class="fas fa-barcode"></i> Scan</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'scan_history' %}"><i class="fas fa-history"></i> History</a>
+                        </li>
+                        <li class="nav-item">
+                            <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+                                {% csrf_token %}
+                            </form>
+                            <a class="nav-link" href="#" onclick="document.getElementById('logout-form').submit(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </li>
+                        <!-- Profile image at the end -->
+                        <li class="nav-item ms-2 d-flex align-items-center">
+                            <a class="nav-link p-0" href="{% url 'user_profile' %}" title="Profile">
+                                <span class="navbar-profile-img-wrapper">
+                                    {% if user.is_authenticated and user.user_profile.profile_image %}
+                                        <img src="{{ user.user_profile.profile_image.url }}" alt="Profile" class="navbar-profile-img">
+                                    {% else %}
+                                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%23f3f4f6'/%3E%3Ccircle cx='60' cy='45' r='20' fill='%23d1d5db'/%3E%3Cpath d='M60 75c-15 0-27 12-27 27v8h54v-8c0-15-12-27-27-27z' fill='%23d1d5db'/%3E%3C/svg%3E" alt="Profile" class="navbar-profile-img">
+                                    {% endif %}
+                                </span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-glass-gradient"></div>
+    </nav>
+    {% endif %}
+    <div class="main-content">
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 AaharYog. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

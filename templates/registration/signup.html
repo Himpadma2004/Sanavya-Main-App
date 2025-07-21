@@ -1,0 +1,169 @@
+{% load static %}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join AaharYog - Start Your Wellness Journey</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 25%, #f0fdfa 50%, #f7fee7 75%, #fefce8 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        .bg-animation {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: multiply;
+            filter: blur(40px);
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+        }
+        .bg-circle-1 { top: -20px; right: -20px; width: 320px; height: 320px; background: linear-gradient(135deg, #bbf7d0, #86efac); animation-delay: 0s; }
+        .bg-circle-2 { bottom: -40px; left: -20px; width: 280px; height: 280px; background: linear-gradient(135deg, #fde047, #facc15); animation-delay: 2s; }
+        .bg-circle-3 { top: 20%; left: 60%; width: 200px; height: 200px; background: linear-gradient(135deg, #a7f3d0, #6ee7b7); animation-delay: 4s; }
+        .bg-circle-4 { top: 60%; right: 70%; width: 160px; height: 160px; background: linear-gradient(135deg, #fed7aa, #fb923c); animation-delay: 1s; }
+        @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+        .floating-icons { position: absolute; inset: 0; pointer-events: none; }
+        .floating-icon { position: absolute; animation: bounce 4s ease-in-out infinite; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
+        .floating-icon:nth-child(1) { top: 10%; left: 10%; color: #22c55e; animation-delay: 0.5s; }
+        .floating-icon:nth-child(2) { top: 15%; right: 15%; color: #f59e0b; animation-delay: 1.5s; }
+        .floating-icon:nth-child(3) { bottom: 20%; left: 15%; color: #10b981; animation-delay: 2.5s; }
+        .floating-icon:nth-child(4) { bottom: 15%; right: 10%; color: #ef4444; animation-delay: 3.5s; }
+        .floating-icon:nth-child(5) { top: 50%; left: 5%; color: #8b5cf6; animation-delay: 1s; }
+        .floating-icon:nth-child(6) { top: 40%; right: 8%; color: #06b6d4; animation-delay: 3s; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .container { position: relative; z-index: 2; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .main-content { width: 100%; max-width: 480px; }
+        .logo-section { text-align: center; margin-bottom: 32px; animation: fadeInUp 0.8s ease-out; }
+        .logo-icon { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .logo-title { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #059669, #047857, #065f46); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .logo-subtitle { color: #6b7280; font-size: 0.95rem; font-weight: 500; }
+        .signup-card { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-radius: 20px; box-shadow: 0 30px 60px rgba(0,0,0,0.12); padding: 40px; border: 1px solid rgba(255,255,255,0.3); transition: all 0.4s ease; animation: fadeInUp 0.8s ease-out 0.3s both; position: relative; overflow: hidden; }
+        .signup-card:hover { transform: translateY(-5px); box-shadow: 0 35px 70px rgba(0,0,0,0.15); }
+        .card-header { text-align: center; margin-bottom: 32px; }
+        .card-title { font-size: 1.75rem; font-weight: 700; color: #1f2937; margin-bottom: 8px; }
+        .card-subtitle { color: #6b7280; font-size: 0.95rem; }
+        .form { display: flex; flex-direction: column; gap: 24px; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 12px; }
+        .form-label { display: block; font-size: 0.95rem; font-weight: 600; color: #374151; margin-bottom: 8px; }
+        .input-wrapper { position: relative; }
+        .form-input { width: 100%; padding: 14px 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 1rem; background: #f9fafb; transition: all 0.3s ease; position: relative; }
+        .form-input:focus { outline: none; border-color: #10b981; background: white; box-shadow: 0 0 0 3px rgba(16,185,129,0.1); transform: translateY(-1px); }
+        .form-input:hover { background: white; border-color: #d1d5db; }
+        .submit-btn { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 16px 20px; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(16,185,129,0.3); position: relative; overflow: hidden; }
+        .submit-btn:hover { background: linear-gradient(135deg, #059669, #047857); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16,185,129,0.4); }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        .error-message, .error { background: linear-gradient(135deg, #fee2e2, #fecaca); border: 1px solid #ef4444; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.95rem; display: block; }
+        .success-message { background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 1px solid #10b981; color: #065f46; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.95rem; display: block; }
+        .login-section { margin-top: 32px; text-align: center; padding-top: 24px; border-top: 1px solid #e5e7eb; }
+        .login-text { font-size: 0.9rem; color: #6b7280; }
+        .login-link { margin-left: 6px; color: #10b981; font-weight: 600; text-decoration: none; transition: all 0.2s ease; }
+        .login-link:hover { color: #059669; text-decoration: underline; }
+        .footer { text-align: center; margin-top: 40px; font-size: 0.875rem; color: #6b7280; animation: fadeInUp 0.8s ease-out 0.6s both; }
+        .footer p:first-child { margin-bottom: 6px; font-weight: 500; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .container { padding: 16px; } .signup-card { padding: 32px 24px; } .logo-title { font-size: 2rem; } .floating-icon { display: none; } }
+        @media (max-width: 480px) { .signup-card { padding: 24px 20px; } .logo-title { font-size: 1.75rem; } }
+        .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .icon-lg { width: 36px; height: 36px; }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Elements -->
+    <div class="bg-animation">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+        <div class="bg-circle bg-circle-4"></div>
+    </div>
+    <!-- Floating Icons -->
+    <div class="floating-icons">
+        <div class="floating-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/></svg></div>
+        <div class="floating-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M7 13c3 0 6 3 6 3s3-3 6-3c1 0 2 1 2 2v4c0 1-1 2-2 2H7c-1 0-2-1-2-2v-4c0-1 1-2 2-2z"/><path d="M22 9s-1-2-3-2-3 1-3 1-1-1-3-1-3 2-3 2-1-2-3-2-3 1-3 1-1-1-3-1-3 2-3 2"/></svg></div>
+        <div class="floating-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="floating-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/></svg></div>
+        <div class="floating-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></div>
+        <div class="floating-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+    </div>
+    <div class="container">
+        <div class="main-content">
+            <!-- Logo Section -->
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <!-- <svg class="icon icon-lg" style="color: white;" viewBox="0 0 24 24"><path d="M7 13c3 0 6 3 6 3s3-3 6-3c1 0 2 1 2 2v4c0 1-1 2-2 2H7c-1 0-2-1-2-2v-4c0-1 1-2 2-2z"/><path d="M22 9s-1-2-3-2-3 1-3 1-1-1-3-1-3 2-3 2-1-2-3-2-3 1-3 1-1-1-3-1-3 2-3 2"/></svg> -->
+                    <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo-icon">
+                </div>
+                <h1 class="logo-title">AaharYog</h1>
+                <p class="logo-subtitle">Begin your transformation to a healthier you</p>
+            </div>
+            <!-- Signup Card -->
+            <div class="signup-card">
+                <div class="card-header">
+                    <h2 class="card-title">Create Your Account</h2>
+                    <p class="card-subtitle">Join thousands on their wellness journey</p>
+                </div>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="{% if message.tags == 'success' %}success-message show{% else %}error-message show{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% if form.non_field_errors %}
+                    <div class="error-message show">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <form class="form" method="post" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="id_username">Username</label>
+                        <div class="input-wrapper">
+                            {{ form.username|add_class:'form-input'|attr:'placeholder:Enter username' }}
+                        </div>
+                        {% if form.username.errors %}<div class="error-message show">{{ form.username.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="id_email">Email Address</label>
+                        <div class="input-wrapper">
+                            {{ form.email|add_class:'form-input'|attr:'placeholder:Enter your email' }}
+                        </div>
+                        {% if form.email.errors %}<div class="error-message show">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="id_password1">Password</label>
+                        <div class="input-wrapper">
+                            {{ form.password1|add_class:'form-input'|attr:'placeholder:Create password' }}
+                        </div>
+                        {% if form.password1.errors %}<div class="error-message show">{{ form.password1.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="id_password2">Confirm Password</label>
+                        <div class="input-wrapper">
+                            {{ form.password2|add_class:'form-input'|attr:'placeholder:Confirm password' }}
+                        </div>
+                        {% if form.password2.errors %}<div class="error-message show">{{ form.password2.errors.0 }}</div>{% endif %}
+                    </div>
+                    <button type="submit" class="submit-btn" id="submitBtn">Create My Account</button>
+                </form>
+                <div class="login-section">
+                    <p class="login-text">Already have an account? <a href="{% url 'login' %}" class="login-link">Sign in here</a></p>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="footer">
+                <p>© 2024 AaharYog. All rights reserved.</p>
+                <p>Empowering healthy choices, one meal at a time.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

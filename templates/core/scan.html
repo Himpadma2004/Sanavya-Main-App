@@ -1,0 +1,621 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Scan Barcode - AaharYog{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #eef3f1;
+        overflow: hidden; /* Prevent scrollbars during animation */
+    }
+
+    .scanner-page-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 2rem;
+        position: relative;
+    }
+
+    .scanner-close-btn {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        font-size: 2rem;
+        color: #fff;
+        background: rgba(0,0,0,0.3);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    .scanner-close-btn:hover {
+        background: rgba(0,0,0,0.6);
+        transform: rotate(90deg) scale(1.1);
+        color: white;
+    }
+
+    .scanner-container {
+        width: 90%;
+        max-width: 800px;
+        padding: 40px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #23a6d5, #23d5ab);
+        animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        position: relative;
+        opacity: 0;
+        transform: scale(0.5);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .scanner-container.pop-in {
+        animation: pop-in 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .scanner-container.pop-out {
+        animation: pop-out 0.5s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+    }
+
+    @keyframes pop-in {
+        0% { opacity: 0; transform: scale(0.7); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pop-out {
+        0% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(0.7); }
+    }
+    
+    .scanner-header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+    }
+    
+    .scanner-header h2 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .scanner-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    .scanner-frame {
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: 8px;
+        position: relative;
+        margin: 0 auto;
+        max-width: 500px;
+        height: 350px;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .scanner-frame::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 3px;
+        background: #fff;
+        box-shadow: 0 0 10px #fff, 0 0 20px #fff;
+        animation: scan-line 2.5s linear infinite;
+        z-index: 2;
+    }
+    
+    @keyframes scan-line {
+        0% { top: 0; }
+        50% { top: 100%; }
+        100% { top: 0; }
+    }
+    
+    .scanner-corners {
+        position: absolute;
+        width: calc(100% - 10px);
+        height: calc(100% - 10px);
+        border: 4px solid #fff;
+        border-radius: 8px;
+        z-index: 3;
+    }
+    
+    .scanner-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .scanner-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        text-align: center;
+        z-index: 1;
+    }
+    
+    .scanner-controls {
+        text-align: center;
+        margin: 30px 0;
+    }
+    
+    .scanner-btn {
+        background: #fff;
+        border: none;
+        color: #00897B;
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        margin: 0 10px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        font-size: 1rem;
+    }
+    
+    .scanner-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    
+    .scanner-btn.danger {
+        background: linear-gradient(45deg, #ff4444, #cc0000);
+        box-shadow: 0 4px 15px rgba(255,68,68,0.3);
+        color: white;
+    }
+    
+    .scanner-btn.danger:hover {
+        box-shadow: 0 6px 20px rgba(255,68,68,0.4);
+    }
+    
+    .scanner-tabs {
+        background: rgba(255,255,255,0.05);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+    
+    .scanner-tabs .nav-tabs {
+        border: none;
+        margin-bottom: 25px;
+        justify-content: center;
+    }
+    
+    .scanner-tabs .nav-link {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        border-radius: 25px;
+        margin: 0 5px;
+        padding: 12px 25px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .scanner-tabs .nav-link.active {
+        background: #fff;
+        color: #00897B;
+        font-weight: 700;
+        border-color: #fff;
+    }
+    
+    .scanner-tabs .nav-link:hover {
+        background: rgba(255,255,255,0.2);
+    }
+    
+    .scanner-form {
+        background: rgba(255,255,255,0.05);
+        border-radius: 15px;
+        padding: 25px;
+        margin: 20px 0;
+    }
+    
+    .scanner-form .form-control {
+        background: rgba(255,255,255,0.9);
+        border: none;
+        border-radius: 10px;
+        padding: 15px 20px;
+        font-size: 1rem;
+        color: #333;
+    }
+    
+    .scanner-form .form-label {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+    
+    .scanner-form .btn {
+        background: #fff;
+        border: none;
+        color: #00897B;
+        padding: 15px 35px;
+        border-radius: 25px;
+        font-weight: 700;
+        width: 100%;
+        font-size: 1.1rem;
+    }
+    
+    .scanner-status {
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px auto;
+        text-align: center;
+        color: white;
+        font-size: 1.1rem;
+        max-width: 500px;
+    }
+    
+    .scanner-status.success {
+        color: #B2DFDB;
+        font-weight: bold;
+    }
+    
+    .scanner-status.error {
+        color: #ff8a80;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="scanner-page-container">
+    <a href="{% url 'dashboard' %}" class="scanner-close-btn" title="Back to Dashboard">
+        <i class="fas fa-times"></i>
+    </a>
+    <div class="scanner-container pop-in">
+        <div class="scanner-header">
+            <h2><i class="fas fa-barcode"></i> AaharYog Product Scanner</h2>
+            <p>Choose your preferred scanning method to analyze food products</p>
+        </div>
+        
+        <!-- Status Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="scanner-status {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <div id="scanner-status" class="scanner-status" style="display:none;"></div>
+        
+        <!-- Scanner Tabs -->
+        <div class="scanner-tabs">
+            <ul class="nav nav-tabs" id="scannerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="barcode-tab" data-bs-toggle="tab" data-bs-target="#barcode-scanner" type="button" role="tab">
+                        <i class="fas fa-barcode"></i> Barcode Scanner
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload-scanner" type="button" role="tab">
+                        <i class="fas fa-upload"></i> Upload Image
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual-scanner" type="button" role="tab">
+                        <i class="fas fa-keyboard"></i> Manual Entry
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="ingredient-tab" data-bs-toggle="tab" data-bs-target="#ingredient-scanner-tab" type="button" role="tab">
+                        <i class="fas fa-list"></i> Ingredient Scanner
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="scannerTabsContent">
+                <!-- Barcode Scanner Tab -->
+                <div class="tab-pane fade show active" id="barcode-scanner" role="tabpanel">
+                    <div class="scanner-frame">
+                        <div class="scanner-corners"></div>
+                        <video id="scanner-video" class="scanner-video" autoplay playsinline></video>
+                        <div id="scanner-overlay" class="scanner-overlay">
+                            <div>
+                                <i class="fas fa-camera fa-4x mb-4"></i>
+                                <h4>Ready to Scan</h4>
+                                <p>Click "Start Scanner" to begin</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scanner-controls">
+                        <button id="start-scanner" class="scanner-btn">
+                            <i class="fas fa-play"></i> Start Scanner
+                        </button>
+                        <button id="stop-scanner" class="scanner-btn danger" style="display:none;">
+                            <i class="fas fa-stop"></i> Stop Scanner
+                        </button>
+                        <button id="capture-scan" class="scanner-btn" style="display:none;">
+                            <i class="fas fa-camera"></i> Capture & Scan
+                        </button>
+                    </div>
+                    <form id="scanner-form" method="post" enctype="multipart/form-data" action="{% url 'scan_barcode' %}" style="display:none;">
+                        {% csrf_token %}
+                        <input type="file" id="scanner-image-input" name="barcode_image" accept="image/*">
+                    </form>
+                </div>
+
+                <!-- Upload Scanner Tab -->
+                <div class="tab-pane fade" id="upload-scanner" role="tabpanel">
+                    <div class="scanner-form">
+                        <form method="post" enctype="multipart/form-data" action="{% url 'scan_barcode' %}">
+                            {% csrf_token %}
+                            <div class="mb-4">
+                                <label for="upload-barcode-image" class="form-label">
+                                    <i class="fas fa-image"></i> Upload Barcode Image
+                                </label>
+                                <input type="file" name="barcode_image" id="upload-barcode-image" class="form-control" accept="image/*" required>
+                            </div>
+                            <button type="submit" class="scanner-btn" style="width:100%"><i class="fas fa-search"></i> Scan Image</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Manual Entry Tab -->
+                <div class="tab-pane fade" id="manual-scanner" role="tabpanel">
+                    <div class="scanner-form">
+                        <form method="post" action="{% url 'scan_barcode' %}">
+                            {% csrf_token %}
+                            <div class="mb-4">
+                                <label for="manual-barcode-number" class="form-label">
+                                    <i class="fas fa-barcode"></i> Enter Barcode Number
+                                </label>
+                                <input type="text" name="barcode_number" id="manual-barcode-number" class="form-control" placeholder="e.g., 1234567890123" required>
+                            </div>
+                            <button type="submit" class="scanner-btn" style="width:100%"><i class="fas fa-check"></i> Check Product</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Ingredient Scanner Tab -->
+                <div class="tab-pane fade" id="ingredient-scanner-tab" role="tabpanel">
+                    <div class="scanner-form ingredient-scanner" style="margin-bottom: 20px;">
+                        <h4 class="text-white"><i class="fas fa-list"></i> Scan Food Ingredients</h4>
+                        <p style="color: white; margin-bottom: 25px;">Enter the ingredients from your food package to get personalized health insights.</p>
+                        
+                        <div class="mb-4">
+                            <input type="text" id="ingredient-input" class="form-control" placeholder="Enter an ingredient and press Enter">
+                            <button id="add-ingredient" class="scanner-btn mt-3" type="button"><i class="fas fa-plus"></i> Add Ingredient</button>
+                        </div>
+                        
+                        <div id="ingredients-list" class="ingredient-list" style="display:none; margin-bottom: 20px;">
+                            <h5 style="color: white; margin-bottom: 15px;">Added Ingredients:</h5>
+                            <div id="ingredients-container" style="max-height: 200px; overflow-y: auto;"></div>
+                        </div>
+                        
+                        <form id="ingredient-form" method="post" action="{% url 'scan_ingredients' %}" style="display:none;">
+                            {% csrf_token %}
+                            <input type="hidden" id="ingredients-data" name="ingredients">
+                            <button type="submit" class="scanner-btn mt-3" style="width:100%;"><i class="fas fa-search"></i> Analyze Ingredients</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Pop-out animation for close button
+    const closeBtn = document.querySelector('.scanner-close-btn');
+    const scannerContainer = document.querySelector('.scanner-container');
+
+    if (closeBtn && scannerContainer) {
+        closeBtn.addEventListener('click', function(e) {
+            e.preventDefault(); 
+            scannerContainer.classList.remove('pop-in');
+            scannerContainer.classList.add('pop-out');
+            
+            setTimeout(() => {
+                window.location.href = this.href;
+            }, 500); // Match animation duration
+        });
+    }
+
+    // Scanner elements
+    const video = document.getElementById('scanner-video');
+    const overlay = document.getElementById('scanner-overlay');
+    const startBtn = document.getElementById('start-scanner');
+    const stopBtn = document.getElementById('stop-scanner');
+    const captureBtn = document.getElementById('capture-scan');
+    const scannerForm = document.getElementById('scanner-form');
+    const imageInput = document.getElementById('scanner-image-input');
+    const statusDiv = document.getElementById('scanner-status');
+    
+    let stream = null;
+    
+    function showStatus(message, type = 'info') {
+        if (!statusDiv) return;
+        statusDiv.textContent = message;
+        statusDiv.className = `scanner-status ${type}`;
+        statusDiv.style.display = 'block';
+        
+        // Auto-hide status after 5 seconds
+        setTimeout(() => {
+            statusDiv.style.display = 'none';
+        }, 5000);
+    }
+    
+    function stopScanner() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        if (video) video.srcObject = null;
+        if (overlay) overlay.style.display = 'flex';
+        if (startBtn) startBtn.style.display = 'inline-block';
+        if (stopBtn) stopBtn.style.display = 'none';
+        if (captureBtn) captureBtn.style.display = 'none';
+        showStatus('Scanner stopped', 'info');
+    }
+    
+    // Start Scanner Button
+    if (startBtn) {
+        startBtn.addEventListener('click', async () => {
+            try {
+                showStatus('Accessing camera...', 'info');
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } 
+                });
+                
+                if (video) {
+                    video.srcObject = stream;
+                    video.onloadedmetadata = () => {
+                        video.play();
+                    };
+                }
+                
+                if (overlay) overlay.style.display = 'none';
+                if (startBtn) startBtn.style.display = 'none';
+                if (stopBtn) stopBtn.style.display = 'inline-block';
+                if (captureBtn) captureBtn.style.display = 'inline-block';
+                
+                showStatus('Scanner ready! Position barcode in the frame.', 'success');
+            } catch (err) {
+                console.error('Camera error:', err);
+                showStatus('Camera access failed. Please check permissions.', 'error');
+            }
+        });
+    }
+    
+    // Stop Scanner Button
+    if (stopBtn) {
+        stopBtn.addEventListener('click', stopScanner);
+    }
+    
+    // Capture & Scan Button
+    if (captureBtn) {
+        captureBtn.addEventListener('click', () => {
+            if (!stream || !video) {
+                showStatus('No camera stream available', 'error');
+                return;
+            }
+            
+            showStatus('Capturing image...', 'info');
+            
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        const file = new File([blob], 'barcode_capture.png', { type: 'image/png' });
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(file);
+                        
+                        if (imageInput) {
+                            imageInput.files = dataTransfer.files;
+                        }
+                        
+                        showStatus('Processing barcode...', 'info');
+                        
+                        if (scannerForm) {
+                            scannerForm.submit();
+                        } else {
+                            showStatus('Form submission failed', 'error');
+                        }
+                    } else {
+                        showStatus('Failed to capture image', 'error');
+                    }
+                }, 'image/png');
+            } catch (error) {
+                console.error('Capture error:', error);
+                showStatus('Failed to capture image', 'error');
+            }
+        });
+    }
+    
+    // Ingredient Scanner functionality
+    const ingredientInput = document.getElementById('ingredient-input');
+    const addIngredientBtn = document.getElementById('add-ingredient');
+    const ingredientsContainer = document.getElementById('ingredients-container');
+    const ingredientsList = document.getElementById('ingredients-list');
+    const ingredientsForm = document.getElementById('ingredient-form');
+    const ingredientsData = document.getElementById('ingredients-data');
+    let ingredients = [];
+    
+    function updateIngredientsList() {
+        if (!ingredientsContainer || !ingredientsList || !ingredientsForm || !ingredientsData) return;
+        
+        if (ingredients.length > 0) {
+            ingredientsList.style.display = 'block';
+            ingredientsForm.style.display = 'block';
+            ingredientsContainer.innerHTML = ingredients.map((ing, index) => `
+                <div class="badge bg-light text-dark p-2 m-1" style="display: inline-block; margin: 2px;">
+                    ${ing}
+                    <button type="button" class="btn-close ms-2" aria-label="Remove" onclick="removeIngredient(${index})" style="font-size: 0.8em;"></button>
+                </div>
+            `).join('');
+            ingredientsData.value = JSON.stringify(ingredients);
+        } else {
+            ingredientsList.style.display = 'none';
+            ingredientsForm.style.display = 'none';
+        }
+    }
+    
+    window.removeIngredient = function(index) {
+        ingredients.splice(index, 1);
+        updateIngredientsList();
+    };
+    
+    if (addIngredientBtn) {
+        addIngredientBtn.addEventListener('click', () => {
+            const ingredient = ingredientInput.value.trim();
+            if (ingredient && !ingredients.find(i => i.toLowerCase() === ingredient.toLowerCase())) {
+                ingredients.push(ingredient);
+                ingredientInput.value = '';
+                updateIngredientsList();
+            } else if (ingredient) {
+                showStatus('Ingredient already added', 'error');
+            }
+        });
+    }
+    
+    if (ingredientInput) {
+        ingredientInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (addIngredientBtn) addIngredientBtn.click();
+            }
+        });
+    }
+    
+    // Initialize status display
+    showStatus('Scanner ready. Choose your scanning method.', 'info');
+});
+</script>
+{% endblock %}

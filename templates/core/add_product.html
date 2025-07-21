@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Add Product - AaharYog{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-radius: 28px;
+    box-shadow: 0 25px 60px 0 rgba(16,185,129,0.10), 0 2px 8px 0 rgba(0,0,0,0.04);
+    padding: 32px 24px 24px 24px;
+    border: 1.5px solid rgba(16,185,129,0.18);
+    transition: all 0.3s cubic-bezier(.4,2,.6,1);
+    animation: fadeInUp 0.7s cubic-bezier(.4,2,.6,1);
+    margin-bottom: 2rem;
+}
+.profile-card:hover {
+    box-shadow: 0 35px 80px 0 rgba(16,185,129,0.18), 0 4px 16px 0 rgba(0,0,0,0.06);
+    transform: translateY(-2px) scale(1.015);
+}
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="profile-card">
+            <div class="card-header" style="background: none; border: none; padding: 0;">
+                <h3 class="text-center mb-0">
+                    {% if missing_product %}
+                    Add Product: {{ missing_product.product_name }}
+                    {% else %}
+                    Add New Product
+                    {% endif %}
+                </h3>
+            </div>
+            <div class="card-body" style="background: none; padding: 0;">
+                {% if missing_product %}
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> Product Request Details</h5>
+                    <p class="mb-0">
+                        Barcode: <strong>{{ missing_product.barcode_number }}</strong><br>
+                        Requested by: {{ missing_product.user.username }} on {{ missing_product.created_at|date:"M d, Y" }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Product
+                        </button>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

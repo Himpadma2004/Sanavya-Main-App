@@ -1,0 +1,1377 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AaharYog - Personal Information</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #f0fdfa 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        .bg-animation {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: multiply;
+            filter: blur(40px);
+            opacity: 0.7;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        .bg-circle-1 { top: -16px; right: -16px; width: 288px; height: 288px; background: linear-gradient(135deg, #bbf7d0, #6ee7b7); }
+        .bg-circle-2 { bottom: -32px; left: -16px; width: 288px; height: 288px; background: linear-gradient(135deg, #fed7aa, #fde047); animation-delay: 2s; }
+        .bg-circle-3 { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 384px; height: 384px; background: linear-gradient(135deg, #dcfce7, #a7f3d0); filter: blur(80px); opacity: 0.5; animation-delay: 4s; }
+        .floating-icons { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+        .icon { position: absolute; font-size: 2rem; animation: float 6s ease-in-out infinite; opacity: 0.7; }
+        .icon:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .icon:nth-child(2) { top: 20%; right: 15%; animation-delay: 1s; }
+        .icon:nth-child(3) { top: 40%; left: 5%; animation-delay: 2s; }
+        .icon:nth-child(4) { top: 60%; right: 10%; animation-delay: 3s; }
+        .icon:nth-child(5) { top: 80%; left: 20%; animation-delay: 4s; }
+        .icon:nth-child(6) { top: 70%; right: 25%; animation-delay: 5s; }
+        @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.05); opacity: 0.9; } }
+        .container { position: relative; z-index: 10; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .main-content { width: 100%; max-width: 850px; }
+        .profile-card { position: relative; background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(24px) saturate(180%); border-radius: 28px; box-shadow: 0 25px 60px 0 rgba(16,185,129,0.10), 0 2px 8px 0 rgba(0,0,0,0.04); padding: 48px 40px 40px 40px; border: 1.5px solid rgba(16,185,129,0.18); transition: all 0.3s cubic-bezier(.4,2,.6,1); animation: fadeInUp 0.7s cubic-bezier(.4,2,.6,1); }
+        .profile-card:hover { box-shadow: 0 35px 80px 0 rgba(16,185,129,0.18), 0 4px 16px 0 rgba(0,0,0,0.06); transform: translateY(-2px) scale(1.015); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        .avatar-box { display: flex; justify-content: center; align-items: center; margin-bottom: 1.5rem; }
+        .avatar-circle { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #06b6d4, #facc15); display: flex; align-items: center; justify-content: center; font-size: 2.8rem; color: #fff; box-shadow: 0 4px 24px rgba(16,185,129,0.12); border: 4px solid #fff; }
+        .header { text-align: center; margin-bottom: 18px; }
+        .logo { font-size: 2.2rem; font-weight: bold; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
+        .subtitle { color: #666; font-size: 1.1rem; }
+        .profile-form-sections { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 2rem; }
+        .profile-section { flex: 1 1 280px; min-width: 0; animation: fadeInUp 0.8s cubic-bezier(.4,2,.6,1); background: rgba(255,255,255,0.18); border-radius: 18px; padding: 28px 22px 22px 22px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(16,185,129,0.06); }
+        .section-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; font-weight: 600; color: #10b981; margin-bottom: 1.2rem; }
+        .section-title i { font-size: 1.2rem; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 0.95rem; }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 12px 16px; 
+            border: 1.5px solid rgba(255, 255, 255, 0.3); 
+            border-radius: 12px; 
+            font-size: 1rem; 
+            background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease; 
+            color: #333;
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: rgba(16, 185, 129, 0.6); 
+            background: rgba(255, 255, 255, 0.25); 
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); 
+            transform: translateY(-1px);
+        }
+        input:hover, select:hover, textarea:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        /* Custom Date Input Styling */
+        input[type="date"] {
+            display: none;
+        }
+        
+        /* Custom date input display */
+        .custom-date-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            color: #333;
+            cursor: pointer;
+            position: relative;
+        }
+        .custom-date-input:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .custom-date-input:focus {
+            outline: none;
+            border-color: rgba(16, 185, 129, 0.6);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        .custom-date-input::after {
+            content: '📅';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 16px;
+            opacity: 0.7;
+        }
+        /* Date input wrapper for better styling */
+        .date-input-wrapper {
+            position: relative;
+        }
+        .date-input-wrapper::after {
+            content: '📅';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 16px;
+            opacity: 0.7;
+            z-index: 1;
+        }
+        /* Advanced Custom Date Picker */
+        .custom-date-picker {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            margin-top: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        .custom-date-picker.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .date-picker-header {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .date-picker-nav {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .date-picker-nav button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 6px 10px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+        .date-picker-nav button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        .current-month-year {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+        .date-picker-body {
+            padding: 16px;
+        }
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            color: #10b981;
+            font-size: 12px;
+            padding: 8px 4px;
+        }
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        .day:hover {
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(1.05);
+        }
+        .day.other-month {
+            color: rgba(51, 51, 51, 0.4);
+        }
+        .day.today {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            font-weight: 600;
+        }
+        .day.selected {
+            background: linear-gradient(135deg, #059669, #0891b2);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .day.selected::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .date-picker-footer {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .date-picker-footer button {
+            background: transparent;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: #10b981;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 12px;
+        }
+        .date-picker-footer button:hover {
+            background: rgba(16, 185, 129, 0.1);
+            transform: translateY(-1px);
+        }
+        .date-picker-footer .today-btn {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            border: none;
+        }
+        .date-picker-footer .today-btn:hover {
+            background: linear-gradient(135deg, #059669, #0891b2);
+        }
+        .radio-group { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
+        .error { color: #e74c3c; font-size: 0.85rem; margin-top: 5px; }
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); margin-top: 18px; }
+        .submit-btn:hover { background: linear-gradient(135deg, #06b6d4, #10b981); transform: scale(1.02); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
+        @media (max-width: 900px) { .profile-form-sections { flex-direction: column; gap: 0; } }
+        @media (max-width: 768px) { .profile-card { padding: 32px 16px; } .main-content { padding: 0 4px; } .profile-form-sections { flex-direction: column; gap: 0; } }
+        /* Date Selector Styling */
+        .date-selector {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .month-selector, .year-selector {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .month-selector {
+            min-width: 120px;
+        }
+        
+        .year-selector {
+            min-width: 80px;
+        }
+        
+        .current-month, .current-year {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            white-space: nowrap;
+        }
+        
+        .current-month:hover, .current-year:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        .month-dropdown, .year-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .month-dropdown {
+            min-width: 140px;
+            right: 0;
+        }
+        
+        .year-dropdown {
+            min-width: 100px;
+            right: 0;
+        }
+        
+        .month-dropdown.show, .year-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .month-option, .year-option {
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            color: #333;
+        }
+        
+        .month-option:last-child, .year-option:last-child {
+            border-bottom: none;
+        }
+        
+        .month-option:hover, .year-option:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .month-option.active, .year-option.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        /* Scrollbar styling for dropdowns */
+        .month-dropdown::-webkit-scrollbar, .year-dropdown::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .month-dropdown::-webkit-scrollbar-track, .year-dropdown::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+        }
+        
+        .month-dropdown::-webkit-scrollbar-thumb, .year-dropdown::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 3px;
+        }
+        
+        .month-dropdown::-webkit-scrollbar-thumb:hover, .year-dropdown::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.5);
+        }
+        
+        /* Profile Image Upload Styling */
+        .profile-image-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-image-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .profile-image-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            cursor: pointer;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.15);
+        }
+        
+        .profile-image-wrapper:hover {
+            transform: scale(1.05);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.25);
+        }
+        
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(16, 185, 129, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+        }
+        
+        .profile-image-wrapper:hover .profile-image-overlay {
+            opacity: 1;
+        }
+        
+        .upload-icon {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-text {
+            font-size: 0.75rem;
+            color: white;
+            font-weight: 500;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        .image-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .remove-btn {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .remove-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-1px);
+        }
+        
+        .remove-btn i {
+            margin-right: 0.25rem;
+        }
+        
+        /* Profile image with uploaded state */
+        .profile-image-wrapper.has-image .profile-image-overlay {
+            background: rgba(0, 0, 0, 0.6);
+        }
+        
+        .profile-image-wrapper.has-image:hover .profile-image {
+            filter: brightness(0.7);
+        }
+        
+        /* Phone Number Input Styling */
+        #id_phone_number {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        #id_phone_number:focus {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        #id_phone_number::placeholder {
+            color: rgba(107, 114, 128, 0.7);
+        }
+        
+        /* Multiple Select Dropdown Styling */
+        #id_conditions, #id_allergies {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            min-height: 120px;
+            padding: 12px;
+        }
+        
+        #id_conditions:focus, #id_allergies:focus {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            outline: none;
+        }
+        
+        #id_conditions option, #id_allergies option {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 8px 12px;
+            margin: 2px 0;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        
+        #id_conditions option:hover, #id_allergies option:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        #id_conditions option:checked, #id_allergies option:checked {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        /* Multiple select scrollbar styling */
+        #id_conditions::-webkit-scrollbar, #id_allergies::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #id_conditions::-webkit-scrollbar-track, #id_allergies::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 4px;
+        }
+        
+        #id_conditions::-webkit-scrollbar-thumb, #id_allergies::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 4px;
+        }
+        
+        #id_conditions::-webkit-scrollbar-thumb:hover, #id_allergies::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.5);
+        }
+        
+        /* Selection indicator */
+        .multiple-select-label {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .multiple-select-label::after {
+            content: ' (Hold Ctrl/Cmd to select multiple)';
+            font-size: 0.75rem;
+            color: rgba(107, 114, 128, 0.7);
+            font-weight: normal;
+        }
+        
+        /* Field help text styling */
+        .field-help {
+            font-size: 0.75rem;
+            color: rgba(107, 114, 128, 0.8);
+            margin-bottom: 6px;
+            font-style: italic;
+            background: rgba(16, 185, 129, 0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border-left: 3px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Other input boxes glassmorphism styling */
+        #id_other_conditions, #id_other_allergies {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            padding: 12px 16px;
+            font-size: 1rem;
+            color: #333;
+        }
+        
+        #id_other_conditions:focus, #id_other_allergies:focus {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            outline: none;
+        }
+        
+        #id_other_conditions::placeholder, #id_other_allergies::placeholder {
+            color: rgba(107, 114, 128, 0.7);
+        }
+        
+        #id_other_conditions:hover, #id_other_allergies:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* All Dropdown Styling (Select Elements) */
+        select {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            padding: 12px 16px;
+            font-size: 1rem;
+            color: #333;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2310b981' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 12px;
+            padding-right: 40px;
+        }
+        
+        select:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        select:focus {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            outline: none;
+        }
+        
+        /* Dropdown options styling */
+        select option {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 12px 16px;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        select option:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        select option:checked {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        /* Specific dropdown styling for better visual hierarchy */
+        #id_gender, #id_activity_level, #id_diet_type {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            padding: 12px 16px;
+            font-size: 1rem;
+            color: #333;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2310b981' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 12px;
+            padding-right: 40px;
+        }
+        
+        #id_gender:hover, #id_activity_level:hover, #id_diet_type:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        #id_gender:focus, #id_activity_level:focus, #id_diet_type:focus {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Elements -->
+    <div class="bg-animation">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+    <!-- Floating Food Icons -->
+    <div class="floating-icons">
+        <div class="icon">🥗</div>
+        <div class="icon">🍎</div>
+        <div class="icon">🥕</div>
+        <div class="icon">🥑</div>
+        <div class="icon">🍊</div>
+        <div class="icon">🥦</div>
+    </div>
+    <div class="container">
+        <div class="main-content">
+            <div class="profile-card">
+                <div class="profile-image-section">
+                    <div class="profile-image-container">
+                        <div class="profile-image-wrapper" id="profileImageWrapper">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%23f3f4f6'/%3E%3Ccircle cx='60' cy='45' r='20' fill='%23d1d5db'/%3E%3Cpath d='M60 75c-15 0-27 12-27 27v8h54v-8c0-15-12-27-27-27z' fill='%23d1d5db'/%3E%3C/svg%3E" alt="Profile" id="profileImage" class="profile-image">
+                            <div class="profile-image-overlay" id="profileImageOverlay">
+                                <div class="upload-icon">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <div class="upload-text">Click to upload photo</div>
+                            </div>
+                        </div>
+                        <div style="display:none;">{{ form.profile_image }}</div>
+                        <div class="image-actions">
+                            <button type="button" id="removeImageBtn" class="remove-btn" style="display: none;">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                        {% for error in form.profile_image.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+            <div class="header">
+                <h1 class="logo">AaharYog</h1>
+                <p class="subtitle">Tell us about yourself to get personalized nutrition recommendations</p>
+            </div>
+            {% if form.non_field_errors %}
+                <div class="error">{{ form.non_field_errors }}</div>
+            {% endif %}
+                <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+                        <ul style="margin-bottom:0;">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li><strong>{{ field|capfirst }}:</strong> {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                    <div class="profile-form-sections">
+                        <div class="profile-section">
+                            <div class="section-title"><i class="fas fa-user"></i> Personal Info</div>
+                    <div class="form-group">
+                        <label for="id_first_name">First Name *</label>
+                        {{ form.first_name }}
+                        {% for error in form.first_name.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_last_name">Last Name *</label>
+                        {{ form.last_name }}
+                        {% for error in form.last_name.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_dob">Date of Birth *</label>
+                                <div class="date-input-wrapper">
+                        {{ form.dob }}
+                                    <div class="custom-date-input" id="customDateDisplay" placeholder="Select your date of birth">
+                                        Select your date of birth
+                                    </div>
+                                    <div class="custom-date-picker" id="customDatePicker">
+                                        <div class="date-picker-header">
+                                            <div class="date-picker-nav">
+                                                <button type="button" id="prevMonth">‹</button>
+                                                <button type="button" id="nextMonth">›</button>
+                                            </div>
+                                            <div class="date-selector">
+                                                <div class="month-selector">
+                                                    <div class="current-month" id="currentMonth">July</div>
+                                                    <div class="month-dropdown" id="monthDropdown">
+                                                        <div class="month-option" data-month="0">January</div>
+                                                        <div class="month-option" data-month="1">February</div>
+                                                        <div class="month-option" data-month="2">March</div>
+                                                        <div class="month-option" data-month="3">April</div>
+                                                        <div class="month-option" data-month="4">May</div>
+                                                        <div class="month-option" data-month="5">June</div>
+                                                        <div class="month-option" data-month="6">July</div>
+                                                        <div class="month-option" data-month="7">August</div>
+                                                        <div class="month-option" data-month="8">September</div>
+                                                        <div class="month-option" data-month="9">October</div>
+                                                        <div class="month-option" data-month="10">November</div>
+                                                        <div class="month-option" data-month="11">December</div>
+                                                    </div>
+                                                </div>
+                                                <div class="year-selector">
+                                                    <div class="current-year" id="currentYear">2025</div>
+                                                    <div class="year-dropdown" id="yearDropdown">
+                                                        <!-- Years will be populated by JavaScript -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="date-picker-body">
+                                            <div class="weekdays">
+                                                <div class="weekday">Su</div>
+                                                <div class="weekday">Mo</div>
+                                                <div class="weekday">Tu</div>
+                                                <div class="weekday">We</div>
+                                                <div class="weekday">Th</div>
+                                                <div class="weekday">Fr</div>
+                                                <div class="weekday">Sa</div>
+                                            </div>
+                                            <div class="days-grid" id="daysGrid">
+                                                <!-- Days will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                        <div class="date-picker-footer">
+                                            <button type="button" id="clearDate">Clear</button>
+                                            <button type="button" id="todayBtn" class="today-btn">Today</button>
+                                        </div>
+                                    </div>
+                                </div>
+                        {% for error in form.dob.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                                <label for="id_gender">Gender *</label>
+                            {{ form.gender }}
+                        {% for error in form.gender.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                            <div class="form-group">
+                                <label for="id_phone_number">Mobile Number</label>
+                                {{ form.phone_number }}
+                                {% for error in form.phone_number.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                        <div class="profile-section">
+                            <div class="section-title"><i class="fas fa-heartbeat"></i> Health & Lifestyle</div>
+                    <div class="form-group">
+                        <label for="id_height">Height (cm) *</label>
+                        {{ form.height }}
+                        {% for error in form.height.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_weight">Weight (kg) *</label>
+                        {{ form.weight }}
+                        {% for error in form.weight.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_activity_level">Activity Level *</label>
+                        {{ form.activity_level }}
+                        {% for error in form.activity_level.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                                <label for="id_diet_type">Dietary Preference *</label>
+                            {{ form.diet_type }}
+                        {% for error in form.diet_type.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                            <div class="form-group">
+                                <label for="id_conditions" class="multiple-select-label">Health Conditions</label>
+                                <!-- <div class="field-help">Select all that apply (hold Ctrl/Cmd to select multiple)</div> -->
+                            {{ form.conditions }}
+                                <div id="other-conditions-box" style="display:none; margin-top:8px;">
+                                    <input type="text" name="other_conditions" id="id_other_conditions" class="form-control" placeholder="Please specify other health condition(s)">
+                                    {% for error in form.other_conditions.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% for error in form.conditions.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                            <div class="form-group">
+                                <label for="id_allergies" class="multiple-select-label">Food Allergies</label>
+                                <!-- <div class="field-help">Select all that apply (hold Ctrl/Cmd to select multiple)</div> -->
+                            {{ form.allergies }}
+                                <div id="other-allergies-box" style="display:none; margin-top:8px;">
+                                    <input type="text" name="other_allergies" id="id_other_allergies" class="form-control" placeholder="Please specify other allergy/allergies">
+                                    {% for error in form.other_allergies.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                                </div>
+                                {% for error in form.allergies.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-section" style="margin-bottom:0;">
+                        <div class="section-title"><i class="fas fa-bullseye"></i> Goals</div>
+                        <div class="form-group">
+                        <label for="id_goals">Health Goals</label>
+                        {{ form.goals }}
+                        {% for error in form.goals.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Save My Information</button>
+            </form>
+        </div>
+    </div>
+    </div>
+    <script src="https://kit.fontawesome.com/7b2b6e2c6a.js" crossorigin="anonymous"></script>
+    <script>
+        // Advanced Custom Date Picker
+        class CustomDatePicker {
+            constructor(inputId, displayId, pickerId) {
+                this.input = document.getElementById(inputId);
+                this.display = document.getElementById(displayId);
+                this.picker = document.getElementById(pickerId);
+                this.currentDate = new Date();
+                this.selectedDate = null;
+                this.isOpen = false;
+                
+                this.init();
+            }
+            
+            init() {
+                // Toggle picker on display click
+                this.display.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.togglePicker();
+                });
+                
+                // Navigation buttons
+                document.getElementById('prevMonth').addEventListener('click', () => this.changeMonth(-1));
+                document.getElementById('nextMonth').addEventListener('click', () => this.changeMonth(1));
+                
+                // Month and Year selectors
+                document.getElementById('currentMonth').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.toggleMonthDropdown();
+                });
+                
+                document.getElementById('currentYear').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.toggleYearDropdown();
+                });
+                
+                // Month options
+                document.querySelectorAll('.month-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const month = parseInt(option.dataset.month);
+                        this.selectMonth(month);
+                    });
+                });
+                
+                // Footer buttons
+                document.getElementById('clearDate').addEventListener('click', () => this.clearDate());
+                document.getElementById('todayBtn').addEventListener('click', () => this.goToToday());
+                
+                // Close picker when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!this.picker.contains(e.target) && !this.display.contains(e.target)) {
+                        this.closePicker();
+                        this.closeAllDropdowns();
+                    }
+                });
+                
+                // Initialize with current date
+                this.populateYearDropdown();
+                this.renderCalendar();
+            }
+            
+            togglePicker() {
+                if (this.isOpen) {
+                    this.closePicker();
+                } else {
+                    this.openPicker();
+                }
+            }
+            
+            openPicker() {
+                this.picker.classList.add('show');
+                this.isOpen = true;
+                this.renderCalendar();
+            }
+            
+            closePicker() {
+                this.picker.classList.remove('show');
+                this.isOpen = false;
+            }
+            
+            changeMonth(delta) {
+                this.currentDate.setMonth(this.currentDate.getMonth() + delta);
+                this.renderCalendar();
+            }
+            
+            renderCalendar() {
+                const year = this.currentDate.getFullYear();
+                const month = this.currentDate.getMonth();
+                
+                // Update header displays
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                                  'July', 'August', 'September', 'October', 'November', 'December'];
+                document.getElementById('currentMonth').textContent = monthNames[month];
+                document.getElementById('currentYear').textContent = year;
+                
+                // Get first day of month and number of days
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const startDate = new Date(firstDay);
+                startDate.setDate(startDate.getDate() - firstDay.getDay());
+                
+                const daysGrid = document.getElementById('daysGrid');
+                daysGrid.innerHTML = '';
+                
+                // Generate calendar days
+                for (let i = 0; i < 42; i++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + i);
+                    
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'day';
+                    dayElement.textContent = date.getDate();
+                    
+                    // Check if it's current month
+                    if (date.getMonth() !== month) {
+                        dayElement.classList.add('other-month');
+                    }
+                    
+                    // Check if it's today
+                    const today = new Date();
+                    if (date.toDateString() === today.toDateString()) {
+                        dayElement.classList.add('today');
+                    }
+                    
+                    // Check if it's selected
+                    if (this.selectedDate && date.toDateString() === this.selectedDate.toDateString()) {
+                        dayElement.classList.add('selected');
+                    }
+                    
+                    // Add click event
+                    dayElement.addEventListener('click', () => this.selectDate(date));
+                    
+                    daysGrid.appendChild(dayElement);
+                }
+            }
+            
+            selectDate(date) {
+                this.selectedDate = date;
+                this.input.value = this.formatDate(date);
+                this.display.textContent = this.formatDisplayDate(date);
+                this.display.style.color = '#333';
+                this.renderCalendar();
+                this.closePicker();
+                
+                // Trigger change event
+                this.input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            
+            clearDate() {
+                this.selectedDate = null;
+                this.input.value = '';
+                this.display.textContent = 'Select your date of birth';
+                this.display.style.color = '#666';
+                this.renderCalendar();
+            }
+            
+            goToToday() {
+                const today = new Date();
+                this.currentDate = new Date(today);
+                this.selectDate(today);
+            }
+            
+            formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            formatDisplayDate(date) {
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                                  'July', 'August', 'September', 'October', 'November', 'December'];
+                const day = date.getDate();
+                const month = monthNames[date.getMonth()];
+                const year = date.getFullYear();
+                return `${day} ${month} ${year}`;
+            }
+
+            toggleMonthDropdown() {
+                const dropdown = document.getElementById('monthDropdown');
+                const yearDropdown = document.getElementById('yearDropdown');
+                
+                // Close year dropdown if open
+                yearDropdown.classList.remove('show');
+                
+                // Toggle month dropdown
+                dropdown.classList.toggle('show');
+                
+                // Update active state
+                this.updateMonthActiveState();
+            }
+            
+            toggleYearDropdown() {
+                const dropdown = document.getElementById('yearDropdown');
+                const monthDropdown = document.getElementById('monthDropdown');
+                
+                // Close month dropdown if open
+                monthDropdown.classList.remove('show');
+                
+                // Toggle year dropdown
+                dropdown.classList.toggle('show');
+                
+                // Update active state
+                this.updateYearActiveState();
+            }
+            
+            closeAllDropdowns() {
+                document.getElementById('monthDropdown').classList.remove('show');
+                document.getElementById('yearDropdown').classList.remove('show');
+            }
+            
+            selectMonth(month) {
+                this.currentDate.setMonth(month);
+                this.renderCalendar();
+                this.closeAllDropdowns();
+            }
+            
+            selectYear(year) {
+                this.currentDate.setFullYear(year);
+                this.renderCalendar();
+                this.closeAllDropdowns();
+            }
+            
+            populateYearDropdown() {
+                const yearDropdown = document.getElementById('yearDropdown');
+                const currentYear = new Date().getFullYear();
+                
+                // Generate years from 1900 to current year + 10
+                for (let year = currentYear + 10; year >= 1900; year--) {
+                    const yearOption = document.createElement('div');
+                    yearOption.className = 'year-option';
+                    yearOption.textContent = year;
+                    yearOption.dataset.year = year;
+                    
+                    yearOption.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.selectYear(year);
+                    });
+                    
+                    yearDropdown.appendChild(yearOption);
+                }
+            }
+            
+            updateMonthActiveState() {
+                const monthOptions = document.querySelectorAll('.month-option');
+                const currentMonth = this.currentDate.getMonth();
+                
+                monthOptions.forEach(option => {
+                    option.classList.remove('active');
+                    if (parseInt(option.dataset.month) === currentMonth) {
+                        option.classList.add('active');
+                    }
+                });
+            }
+            
+            updateYearActiveState() {
+                const yearOptions = document.querySelectorAll('.year-option');
+                const currentYear = this.currentDate.getFullYear();
+                
+                yearOptions.forEach(option => {
+                    option.classList.remove('active');
+                    if (parseInt(option.dataset.year) === currentYear) {
+                        option.classList.add('active');
+                    }
+                });
+            }
+        }
+        
+        // Show/hide 'Other' input for Health Conditions and Allergies
+        function toggleOtherBox(fieldName, boxId) {
+            const select = document.getElementById('id_' + fieldName);
+            const box = document.getElementById(boxId);
+            let show = false;
+            
+            // Check if 'other' is selected in the dropdown
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === 'other' && select.options[i].selected) {
+                    show = true;
+                    break;
+                }
+            }
+            
+            box.style.display = show ? '' : 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize custom date picker
+            new CustomDatePicker('id_dob', 'customDateDisplay', 'customDatePicker');
+            
+            // Profile Image Upload Functionality
+            const profileImageWrapper = document.getElementById('profileImageWrapper');
+            const profileImage = document.getElementById('profileImage');
+            const profileImageInput = document.getElementById('id_profile_image'); // Use Django form field
+            const removeImageBtn = document.getElementById('removeImageBtn');
+            
+            // Click to upload
+            profileImageWrapper.addEventListener('click', () => {
+                profileImageInput.click();
+            });
+            
+            // Handle file selection
+            profileImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    // Validate file type
+                    if (!file.type.startsWith('image/')) {
+                        alert('Please select a valid image file.');
+                        return;
+                    }
+                    
+                    // Validate file size (max 5MB)
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('Image size should be less than 5MB.');
+                        return;
+                    }
+                    
+                    // Create preview
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        profileImage.src = e.target.result;
+                        profileImageWrapper.classList.add('has-image');
+                        removeImageBtn.style.display = 'block';
+                        
+                        // Update overlay text
+                        const uploadText = profileImageWrapper.querySelector('.upload-text');
+                        uploadText.textContent = 'Click to change photo';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Remove image
+            removeImageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileImage.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%23f3f4f6'/%3E%3Ccircle cx='60' cy='45' r='20' fill='%23d1d5db'/%3E%3Cpath d='M60 75c-15 0-27 12-27 27v8h54v-8c0-15-12-27-27-27z' fill='%23d1d5db'/%3E%3C/svg%3E";
+                profileImageWrapper.classList.remove('has-image');
+                removeImageBtn.style.display = 'none';
+                profileImageInput.value = '';
+                
+                // Reset overlay text
+                const uploadText = profileImageWrapper.querySelector('.upload-text');
+                uploadText.textContent = 'Click to upload photo';
+            });
+            
+            // Health Conditions
+            const conditionsSelect = document.getElementById('id_conditions');
+            const otherConditionsBox = document.getElementById('other-conditions-box');
+            
+            conditionsSelect.addEventListener('change', function() {
+                const selectedOptions = Array.from(this.selectedOptions);
+                const hasOther = selectedOptions.some(option => option.value === 'other');
+                
+                if (hasOther) {
+                    otherConditionsBox.style.display = 'block';
+                } else {
+                    otherConditionsBox.style.display = 'none';
+                    document.getElementById('id_other_conditions').value = '';
+                }
+                
+                // Update selection count
+                updateSelectionCount(this, 'conditions');
+            });
+            
+            // Allergies
+            const allergiesSelect = document.getElementById('id_allergies');
+            const otherAllergiesBox = document.getElementById('other-allergies-box');
+            
+            allergiesSelect.addEventListener('change', function() {
+                const selectedOptions = Array.from(this.selectedOptions);
+                const hasOther = selectedOptions.some(option => option.value === 'other');
+                
+                if (hasOther) {
+                    otherAllergiesBox.style.display = 'block';
+                } else {
+                    otherAllergiesBox.style.display = 'none';
+                    document.getElementById('id_other_allergies').value = '';
+                }
+                
+                // Update selection count
+                updateSelectionCount(this, 'allergies');
+            });
+            
+            // Function to update selection count
+            function updateSelectionCount(selectElement, fieldName) {
+                const selectedCount = selectElement.selectedOptions.length;
+                const label = selectElement.previousElementSibling.previousElementSibling;
+                
+                if (selectedCount > 0) {
+                    label.style.color = '#10b981';
+                    label.innerHTML = `${label.textContent.replace(/ \(\d+ selected\)/, '')} (${selectedCount} selected)`;
+                } else {
+                    label.style.color = '';
+                    label.innerHTML = label.textContent.replace(/ \(\d+ selected\)/, '');
+                }
+            }
+
+            function toggleOtherField(selectId, otherFieldId) {
+                const select = document.getElementById(selectId);
+                const otherField = document.getElementById(otherFieldId).closest('.mb-3');
+                function update() {
+                    const selected = Array.from(select.selectedOptions).map(opt => opt.value);
+                    if (selected.includes('other')) {
+                        otherField.style.display = '';
+                    } else {
+                        otherField.style.display = 'none';
+                        document.getElementById(otherFieldId).value = '';
+                    }
+                }
+                select.addEventListener('change', update);
+                update();
+            }
+            toggleOtherField('id_conditions', 'id_other_conditions');
+            toggleOtherField('id_allergies', 'id_other_allergies');
+
+            // Ensure date and image are submitted
+            const form = document.querySelector('form[enctype="multipart/form-data"]');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    // Ensure date input is set
+                    const dobInput = document.getElementById('id_dob');
+                    const customDateDisplay = document.getElementById('customDateDisplay');
+                    if (customDateDisplay && dobInput && !dobInput.value) {
+                        // Try to parse the display text if possible
+                        // (Assume the custom picker sets the value, but fallback just in case)
+                        // If not set, prevent submit and show error
+                        e.preventDefault();
+                        customDateDisplay.style.color = 'red';
+                        customDateDisplay.textContent = 'Please select your date of birth';
+                        dobInput.focus();
+                        return false;
+                    }
+                    // Do not clear the file input
+                });
+            }
+        });
+    </script>
+</body>
+</html> 
